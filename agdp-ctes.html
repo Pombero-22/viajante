@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AGDP-CTES">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2e7d32">
+<meta name="description" content="Diario de giras para viajante de comercio">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2718%27%20fill%3D%27%231565c0%27/%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2780%27%3E%F0%9F%9A%9A%3C/text%3E%3C/svg%3E">
+<title>AGDP-CTES</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #2e7d32; --green-light: #4caf50; --green-pale: #e8f5e9;
+    --orange: #e65100; --orange-pale: #fff3e0;
+    --blue: #1565c0; --blue-pale: #e3f2fd;
+    --bg: #f5f5f5; --card: #ffffff;
+    --text: #1a1a1a; --muted: #757575; --border: #e0e0e0; --red: #c62828;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; padding-bottom: calc(80px + env(safe-area-inset-bottom)); -webkit-tap-highlight-color: transparent; }
+
+  header { background: var(--green); color: white; padding: 16px 20px 12px; padding-top: calc(16px + env(safe-area-inset-top)); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+
+  /* PWA install banner */
+  .pwa-banner { background: #1b5e20; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; gap: 10px; }
+  .pwa-banner-text { flex: 1; line-height: 1.4; }
+  .pwa-banner-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .pwa-install-btn { background: white; color: #1b5e20; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .pwa-close-btn { background: none; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0 4px; opacity: 0.8; }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 12px; }
+
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; margin-top: 12px; text-transform: uppercase; letter-spacing: 0.3px; }
+  label:first-child { margin-top: 0; }
+  input[type="text"], input[type="number"], input[type="date"] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 16px; background: white; color: var(--text); -webkit-appearance: none; }
+  input:focus { outline: none; border-color: var(--green); }
+  .notes-area { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; background: white; color: var(--text); resize: vertical; min-height: 70px; font-family: inherit; }
+  .notes-area:focus { outline: none; border-color: var(--green); }
+
+  /* ROW INPUTS */
+  .row { display: flex; gap: 8px; }
+  .row input { flex: 1; }
+  .icon-btn { padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 18px; cursor: pointer; background: white; white-space: nowrap; }
+  .icon-btn.green { background: var(--green-pale); border-color: var(--green-light); }
+  .icon-btn.blue { background: var(--blue-pale); border-color: var(--blue); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  /* SAVE */
+  .save-btn { width: 100%; padding: 16px; background: var(--orange); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; box-shadow: 0 3px 10px rgba(230,81,0,0.3); transition: all 0.2s; }
+  .save-btn:active { transform: scale(0.97); }
+
+  /* DETAIL MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; }
+  .modal-overlay.open { display: flex; align-items: flex-end; }
+  .modal { background: white; border-radius: 16px 16px 0 0; padding: 20px; width: 100%; max-height: 80vh; overflow-y: auto; }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--green); margin-bottom: 16px; }
+  .modal-close { float: right; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+  .detail-client { background: var(--green-pale); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .detail-client-name { font-weight: 700; font-size: 14px; color: var(--green); margin-bottom: 6px; }
+  .detail-pedido { font-size: 13px; color: var(--text); padding: 3px 0; }
+  .detail-pedido::before { content: "→ "; color: var(--orange); font-weight: 700; }
+
+  /* EXPORT */
+  .export-btn { width: 100%; padding: 14px; background: white; color: var(--green); border: 2px solid var(--green); border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid var(--border); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+  .bottom-nav button { flex: 1; padding: 10px 0; font-size: 11px; font-weight: 600; border: none; background: none; cursor: pointer; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bottom-nav button .ico { font-size: 22px; }
+  .bottom-nav button.active { color: var(--green); }
+
+  #toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: #333; color: white; padding: 10px 22px; border-radius: 24px; font-size: 14px; font-weight: 600; opacity: 0; transition: all 0.3s; z-index: 999; white-space: nowrap; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 15px; }
+  .empty-state .ico { font-size: 48px; margin-bottom: 12px; }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+  /* ===== AGENDA ===== */
+  .agenda-tab-btns { display: flex; gap: 6px; margin-bottom: 12px; }
+  .agenda-tab-btn { flex: 1; padding: 10px 6px; border: 1.5px solid var(--border); background: white; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .agenda-tab-btn.active { background: var(--green); border-color: var(--green); color: white; }
+  .agenda-semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px; }
+  .agenda-dia-tab { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border: 1.5px solid var(--border); background: white; border-radius: 10px; cursor: pointer; color: var(--text); font-family: inherit; }
+  .agenda-dia-tab .dia-num { font-size: 16px; font-weight: 800; }
+  .agenda-dia-tab.hoy { border-color: var(--green); }
+  .agenda-dia-tab.activo { background: var(--green); border-color: var(--green); color: white; }
+  .semaforo-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .semaforo-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .agenda-add-form { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .ac-search-wrap { position: relative; margin-bottom: 10px; }
+  .ac-search-wrap input { padding-right: 38px; }
+  .ac-search-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: none; background: none; font-size: 22px; color: var(--muted); cursor: pointer; display: none; padding: 4px 10px; }
+  .ac-search-clear.visible { display: block; }
+  .ac-search-results { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: white; border: 1.5px solid var(--border); border-radius: 10px; max-height: 280px; overflow-y: auto; z-index: 50; box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+  .ac-search-results.open { display: block; }
+  .ac-search-item { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .ac-search-item:active { background: var(--green-pale); }
+  .ac-search-name { font-size: 14px; font-weight: 700; }
+  .ac-search-loc { font-size: 12px; color: var(--muted); }
+  .ac-search-group { font-size: 11px; font-weight: 800; color: var(--muted); padding: 8px 12px 4px; background: var(--bg); }
+  .ac-search-empty { padding: 14px; text-align: center; color: var(--muted); font-size: 13px; }
+  .ac-search-results mark { background: #fff9c4; border-radius: 2px; }
+  .tipo-selector { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tipo-btn { flex: 1; padding: 10px 4px; border: 1.5px solid var(--border); background: white; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit; }
+  .tipo-btn.sel-visita { background: var(--green); border-color: var(--green); color: white; }
+  .tipo-btn.sel-llamado { background: var(--blue); border-color: var(--blue); color: white; }
+  .tipo-btn.sel-whatsapp { background: #1f9d48; border-color: #1f9d48; color: white; }
+  .tipo-btn.sel-recibido { background: #0f7a6c; border-color: #0f7a6c; color: white; }
+  .agenda-contacto { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border-radius: 10px; padding: 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .ac-semaforo { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; background: #9e9e9e; }
+  .ac-semaforo.verde { background: #4caf50; }
+  .ac-semaforo.amarillo { background: #ff9800; }
+  .ac-semaforo.rojo { background: #f44336; }
+  .ac-body { flex: 1; min-width: 0; }
+  .ac-nombre { font-size: 14px; font-weight: 700; }
+  .ac-loc, .ac-ultima { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .ac-prod { font-size: 12px; margin-top: 3px; }
+  .ac-tipo { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-top: 4px; background: var(--green-pale); color: var(--green); }
+  .ac-tipo.llamado { background: var(--blue-pale); color: var(--blue); }
+  .ac-tipo.whatsapp { background: #e6f6eb; color: #17793a; }
+  .ac-actions { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .ac-check { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--green); background: white; color: white; font-weight: 800; cursor: pointer; }
+  .ac-check.done { background: var(--green); }
+  .ac-del { border: none; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+  .ac-quick { width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; font-size: 15px; color: white; }
+  .olvidados-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .oi-nombre { font-size: 14px; font-weight: 700; }
+  .oi-loc { font-size: 12px; color: var(--muted); }
+  .oi-dias { font-size: 12px; font-weight: 800; color: var(--red); white-space: nowrap; }
+
+  /* ===== CONTACTOS ===== */
+  .ct-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .ct-chip { padding: 7px 11px; border-radius: 16px; border: 1.5px solid var(--border); background: white; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit; }
+  .ct-chip.sel { background: var(--text); border-color: var(--text); color: white; }
+  .accion-btn { width: 100%; padding: 15px; border: none; border-radius: 10px; color: white; font-size: 16px; font-weight: 800; cursor: pointer; margin: 14px 0 8px; font-family: inherit; }
+  .accion-btn.wa { background: #1f9d48; }
+  .accion-btn.tel { background: var(--blue); }
+  .link-btn { width: 100%; background: none; border: none; color: var(--green); font-weight: 700; font-size: 14px; padding: 8px; cursor: pointer; font-family: inherit; }
+  .seg { display: flex; background: var(--bg); border-radius: 10px; padding: 3px; margin-bottom: 10px; }
+  .seg button { flex: 1; border: none; background: none; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; font-family: inherit; }
+  .seg button.on { background: white; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .periodo-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .periodo-nav button { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--border); background: white; font-size: 20px; line-height: 1; cursor: pointer; color: var(--text); }
+  .periodo-nav .lbl { font-weight: 800; font-size: 15px; text-align: center; }
+  .num-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .num-box { background: var(--green-pale); border-radius: 8px; padding: 9px 4px 7px; text-align: center; }
+  .num-box .v { font-size: 22px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .num-box .l { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .tabla-num { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tabla-num th { font-size: 11px; color: var(--muted); font-weight: 700; text-align: center; padding: 6px 4px; border-bottom: 1.5px solid var(--border); white-space: nowrap; }
+  .tabla-num th:first-child, .tabla-num td:first-child { text-align: left; }
+  .tabla-num td { padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: center; font-variant-numeric: tabular-nums; }
+  .tabla-num td:first-child { font-weight: 700; font-size: 12px; }
+  .tabla-num td .sub { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .tabla-num td.tot { font-weight: 800; font-size: 15px; color: var(--green); }
+  .tabla-num td.cero { color: #cfcfcf; }
+  .tabla-num tbody tr { cursor: pointer; }
+  .tabla-num tbody tr:active { background: var(--green-pale); }
+  .tabla-num tfoot td { font-weight: 800; border-top: 1.5px solid var(--border); border-bottom: none; }
+  .tabla-vacia { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 8px; }
+  .ct-log-item { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .ct-log-item .ico { font-size: 18px; }
+  .ct-log-item .txt { flex: 1; min-width: 0; font-size: 13px; }
+  .ct-log-item .txt b { display: block; font-size: 13px; }
+  .ct-log-item .meta { font-size: 11px; color: var(--muted); }
+
+  /* ===== PRESUPUESTOS ===== */
+  .bottom-nav button { position: relative; font-size: 12px; min-width: 0; }
+  .nav-badge { display: none; position: absolute; top: 4px; left: calc(50% + 6px); min-width: 17px; height: 17px; border-radius: 9px; background: var(--red); color: white; font-size: 10px; font-weight: 800; line-height: 17px; text-align: center; padding: 0 4px; }
+  .nav-badge.visible { display: block; }
+  .pr-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pr-nums .num-box .v { font-size: 19px; overflow-wrap: anywhere; }
+  .pr-moneda { margin: 0; flex-shrink: 0; }
+  .pr-moneda button { min-width: 46px; }
+  .pr-card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-left: 5px solid #9e9e9e; }
+  .pr-card.rojo { border-left-color: #f44336; }
+  .pr-card.amarillo { border-left-color: #ff9800; }
+  .pr-card.verde { border-left-color: #4caf50; }
+  .pr-card.ganado { border-left-color: var(--green); }
+  .pr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .pr-cliente { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+  .pr-monto { font-size: 15px; font-weight: 800; color: var(--green); white-space: nowrap; }
+  .pr-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pr-detalle { font-size: 13px; margin-top: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pr-alerta { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 4px 9px; margin-top: 8px; background: var(--bg); color: var(--muted); }
+  .pr-alerta.rojo { background: #ffebee; color: var(--red); }
+  .pr-alerta.amarillo { background: var(--orange-pale); color: var(--orange); }
+  .pr-alerta.verde, .pr-alerta.ganado { background: var(--green-pale); color: var(--green); }
+  .pr-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .pr-btns button, .pr-btns a { border: 1.5px solid var(--border); background: white; color: var(--text); border-radius: 8px; padding: 9px 2px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; font-family: inherit; line-height: 1.3; }
+  .pr-btns .wa { background: #1f9d48; border-color: #1f9d48; color: white; }
+  .pr-btns .tel { background: var(--blue); border-color: var(--blue); color: white; }
+  .pr-btns .ok { color: var(--green); border-color: var(--green-light); }
+  .pr-btns .no { color: var(--red); }
+  .pr-card details { margin-top: 10px; font-size: 12px; }
+  .pr-card summary { cursor: pointer; color: var(--muted); font-weight: 700; }
+  .pr-hist { padding: 6px 0; border-bottom: 1px solid var(--border); }
+
+  /* ===== VISITAS ===== */
+  input[type="tel"] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 16px; background: white; color: var(--text); -webkit-appearance: none; }
+  .zona-chips { display: flex; gap: 6px; margin-bottom: 8px; }
+  .zona-chip { flex: 1; padding: 9px 4px; border-radius: 8px; border: 1.5px solid var(--border); background: white; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit; }
+  .zona-chip.on { background: var(--green); border-color: var(--green); color: white; }
+  .zb-row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 6px; }
+  .zb-n { width: 58px; font-weight: 700; color: var(--muted); }
+  .zb-bar { flex: 1; height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; }
+  .zb-fill { height: 100%; border-radius: 5px; background: var(--green); }
+  .zb-v { width: 30px; text-align: right; font-weight: 800; }
+  #vi-barras { margin-bottom: 12px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .header-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .header-btn.principal { background: white; color: var(--green); }
+  .ac-nuevo { color: var(--green); font-weight: 700; font-size: 14px; }
+  #pr-pdf-aviso { background: var(--green-pale); border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
+  #pr-pdf-aviso > div, #pr-pdf-nuevo > div { margin-top: 5px; }
+  #pr-pdf-aviso .export-btn { background: white; margin: 8px 0 0; }
+  .pr-detalle { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+  .pr-detalle.abierto { display: block; }
+  .grid-2 > div { min-width: 0; }
+  .grid-2 input[type="date"] { min-width: 0; max-width: 100%; padding-left: 8px; padding-right: 8px; }
+  .header-btn { background: rgba(255,255,255,0.16); color: white; border: none; border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+  @media (max-width: 340px) { header h1 { font-size: 15px; } header p { font-size: 12px; } header { padding-left: 12px; padding-right: 12px; } .header-btn { padding: 8px 9px; font-size: 11px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🚚 AGDP-CTES</h1>
+    <p id="header-date"></p>
+  </div>
+  <div class="header-btns">
+    <button class="header-btn principal" id="btn-nuevo-cliente" onclick="abrirNuevoCliente()">➕ Cliente</button>
+    <button class="header-btn" id="btn-respaldo" onclick="showPage('respaldo')" aria-label="Respaldo" title="Respaldo">💾</button>
+  </div>
+</header>
+
+<!-- PWA Install Banner (iOS) -->
+<div class="pwa-banner" id="pwa-banner" style="display:none;">
+  <div class="pwa-banner-text">
+    <strong>📲 Instalá la app en tu iPhone</strong>
+    Tocá <strong>Compartir</strong> → <strong>"Agregar a inicio"</strong>
+  </div>
+  <button class="pwa-close-btn" onclick="dismissPwaBanner()">×</button>
+</div>
+
+<div id="toast"></div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="active" onclick="showPage('presup')" id="nav-presup"><span class="ico">📄</span>Presupuestos<span class="nav-badge" id="pr-badge"></span></button>
+  <button onclick="showPage('visitas')" id="nav-visitas"><span class="ico">🤝</span>Visitas</button>
+  <button onclick="showPage('agenda')" id="nav-agenda"><span class="ico">🗓</span>Agenda</button>
+</div>
+
+<!-- ===== PRESUPUESTOS ===== -->
+<div class="page active" id="page-presup">
+  <div class="card">
+    <div class="card-title">📄 Resumen de presupuestos</div>
+    <div class="pr-nums" id="pr-nums"></div>
+  </div>
+
+  <button class="save-btn" id="pr-nuevo-btn" style="margin:0 0 14px;" onclick="prNuevo()">➕ Nuevo presupuesto</button>
+
+  <button class="export-btn" id="pr-pdf-btn" style="margin:0 0 14px;background:white;" onclick="document.getElementById('pr-pdf-file').click()">📄 Cargar PDF</button>
+  <input type="file" id="pr-pdf-file" accept="application/pdf,.pdf" style="display:none;" onchange="prLeerPdf(this)">
+
+  <div class="card" id="pr-form" style="display:none;">
+    <div class="card-title" id="pr-form-titulo">➕ Nuevo presupuesto</div>
+    <div id="pr-pdf-aviso" style="display:none;"></div>
+    <div class="ac-search-wrap">
+      <input type="text" id="pr-cliente" placeholder="🔍 Cliente (o escribí uno nuevo)" autocomplete="off"
+        oninput="prFiltrar(this.value)" onfocus="prFiltrar(this.value)" onblur="setTimeout(prCerrar,150)">
+      <div class="ac-search-results" id="pr-resultados"></div>
+    </div>
+    <label>Zona</label>
+    <div class="zona-chips" id="pr-form-zonas"></div>
+    <label for="pr-tel">WhatsApp (opcional)</label>
+    <input type="tel" id="pr-tel" placeholder="Ej: 362 4123456 (sin 0 ni 15)">
+    <label for="pr-detalle">Productos / detalle</label>
+    <textarea class="notes-area" id="pr-detalle" placeholder="Ej: 20 bolsas Dekalb, 5 L Tranidex"></textarea>
+    <label for="pr-monto">Monto (opcional)</label>
+    <div class="row">
+      <div class="seg pr-moneda">
+        <button type="button" id="pr-mon-ARS" onclick="prMoneda('ARS')">$</button>
+        <button type="button" id="pr-mon-USD" onclick="prMoneda('USD')">US$</button>
+      </div>
+      <input type="text" inputmode="decimal" id="pr-monto" placeholder="Ej: 1.250.000">
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <div><label for="pr-envio">Enviado el</label><input type="date" id="pr-envio" onchange="prCambioEnvio()"></div>
+      <div><label for="pr-vence">Vence (opcional)</label><input type="date" id="pr-vence"></div>
+    </div>
+    <label for="pr-prox">Próximo contacto</label>
+    <input type="date" id="pr-prox">
+    <button class="save-btn" id="pr-guardar" onclick="prGuardar()">💾 Guardar presupuesto</button>
+    <button class="link-btn" onclick="prCerrarForm()">Cancelar</button>
+  </div>
+
+  <div class="seg" id="pr-filtros"></div>
+  <div class="zona-chips" id="pr-zonas"></div>
+  <div id="pr-lista"></div>
+  <button class="export-btn" style="margin-top:8px;" onclick="exportPresupuestosCSV()">📥 Descargar presupuestos (CSV)</button>
+</div>
+
+<!-- ===== VISITAS ===== -->
+<div class="page" id="page-visitas">
+  <div class="card">
+    <div class="card-title">➕ Registrar visita</div>
+    <div class="ac-search-wrap">
+      <input type="text" id="vi-cliente" placeholder="🔍 Buscar cliente..." autocomplete="off"
+        oninput="viFiltrar(this.value)" onfocus="viFiltrar(this.value)" onblur="setTimeout(viCerrar,150)">
+      <button type="button" class="ac-search-clear" id="vi-clear" onclick="viLimpiar()" aria-label="Borrar cliente">×</button>
+      <div class="ac-search-results" id="vi-resultados"></div>
+    </div>
+    <label for="vi-fecha">Fecha</label>
+    <input type="date" id="vi-fecha">
+    <label for="vi-nota">Nota o pedido (opcional)</label>
+    <textarea class="notes-area" id="vi-nota" placeholder="Ej: pidió precio de Tranidex"></textarea>
+    <button class="save-btn" onclick="viGuardar()">💾 Guardar visita</button>
+    <button class="link-btn" onclick="abrirCargaMasivaVisitas()">📋 Cargar visitas en bloque</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Visitas del mes</div>
+    <div class="periodo-nav">
+      <button onclick="viMover(-1)" aria-label="Mes anterior">‹</button>
+      <div class="lbl" id="vi-mes-lbl"></div>
+      <button onclick="viMover(1)" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="zona-chips" id="vi-zonas"></div>
+    <div class="num-grid" id="vi-nums"></div>
+    <div id="vi-barras"></div>
+    <div style="overflow-x:auto;"><table class="tabla-num" id="vi-tabla"></table></div>
+    <button class="export-btn" style="margin-top:12px;" onclick="exportTablaVisitasCSV()">📥 Descargar tabla del mes (CSV)</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🕑 Detalle de visitas del mes</div>
+    <div id="vi-lista"></div>
+  </div>
+</div>
+
+<!-- ===== AGENDA ===== -->
+<div class="page" id="page-agenda">
+  <div class="agenda-tab-btns">
+    <button class="agenda-tab-btn active" id="atab-semana" onclick="agendaTab('semana')">🗓 Semana</button>
+    <button class="agenda-tab-btn" id="atab-contactos" onclick="agendaTab('contactos')">💬 Contactos</button>
+    <button class="agenda-tab-btn" id="atab-olvidados" onclick="agendaTab('olvidados')">⚠️ Sin visitar</button>
+  </div>
+  <div id="agenda-vista-semana">
+    <div class="agenda-semana" id="agenda-dias"></div>
+    <div class="semaforo-legend">
+      <span><span class="dot" style="background:#4caf50"></span>Visitado reciente</span>
+      <span><span class="dot" style="background:#ff9800"></span>+15 días</span>
+      <span><span class="dot" style="background:#f44336"></span>+30 días</span>
+      <span><span class="dot" style="background:#9e9e9e"></span>Sin historial</span>
+    </div>
+    <div class="agenda-add-form">
+      <div class="card-title">➕ Agregar contacto al día</div>
+      <div class="ac-search-wrap">
+        <input type="text" id="agenda-cliente-buscar" placeholder="🔍 Buscar cliente..." autocomplete="off"
+          oninput="filtrarClientesAgenda(this.value)" onfocus="filtrarClientesAgenda(this.value)"
+          onblur="setTimeout(cerrarResultadosAgenda,150)">
+        <button type="button" class="ac-search-clear" id="agenda-cliente-clear" onclick="limpiarClienteAgenda()">×</button>
+        <div class="ac-search-results" id="agenda-cliente-resultados"></div>
+      </div>
+      <input type="text" id="agenda-prod" placeholder="Producto de interés (opcional)" style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:15px;margin-bottom:10px;">
+      <div class="tipo-selector">
+        <button class="tipo-btn sel-visita" id="tbtn-visita" onclick="selTipo('visita')">🤝 Visita</button>
+        <button class="tipo-btn" id="tbtn-llamado" onclick="selTipo('llamado')">📞 Llamado</button>
+        <button class="tipo-btn" id="tbtn-whatsapp" onclick="selTipo('whatsapp')">💬 WhatsApp</button>
+      </div>
+      <button class="save-btn" style="margin-top:0;" onclick="agregarContactoAgenda()">+ Agregar</button>
+    </div>
+    <div id="agenda-contactos-list"></div>
+  </div>
+  <div id="agenda-vista-contactos" style="display:none;">
+    <div class="card">
+      <div class="card-title">💬 Registrar contacto</div>
+      <div class="ac-search-wrap">
+        <input type="text" id="ct-buscar" placeholder="🔍 Buscar cliente..." autocomplete="off"
+          oninput="ctFiltrar(this.value)" onfocus="ctFiltrar(this.value)" onblur="setTimeout(ctCerrar,150)">
+        <button type="button" class="ac-search-clear" id="ct-clear" onclick="ctLimpiar()" aria-label="Borrar cliente">×</button>
+        <div class="ac-search-results" id="ct-resultados"></div>
+      </div>
+      <div id="ct-tel-row" style="display:none;">
+        <label for="ct-tel">WhatsApp del cliente</label>
+        <input type="tel" id="ct-tel" placeholder="Ej: 362 4123456 (sin 0 ni 15)" onchange="ctGuardarTel()">
+      </div>
+      <label>Tipo</label>
+      <div class="tipo-selector">
+        <button class="tipo-btn sel-whatsapp" id="ctt-wa_env" onclick="ctTipo('wa_env')">💬 Enviado</button>
+        <button class="tipo-btn" id="ctt-wa_rec" onclick="ctTipo('wa_rec')">📥 Recibido</button>
+        <button class="tipo-btn" id="ctt-llamada" onclick="ctTipo('llamada')">📞 Llamada</button>
+      </div>
+      <label>Motivo</label>
+      <div class="ct-chips" id="ct-motivos"></div>
+      <label for="ct-fecha">Fecha</label>
+      <input type="date" id="ct-fecha">
+      <label for="ct-nota">Mensaje o nota (opcional)</label>
+      <input type="text" id="ct-nota" placeholder="Ej: le paso precio de Tranidex">
+      <button class="accion-btn wa" id="ct-accion" onclick="ctAccion()">💬 Abrir WhatsApp y registrar</button>
+      <button class="link-btn" onclick="ctRegistrar()">Solo registrar, sin abrir</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Contactos por cliente</div>
+      <div class="seg">
+        <button id="ctp-semana" class="on" onclick="ctPeriodo('semana')">Semana</button>
+        <button id="ctp-mes" onclick="ctPeriodo('mes')">Mes</button>
+      </div>
+      <div class="periodo-nav">
+        <button onclick="ctMover(-1)" aria-label="Período anterior">‹</button>
+        <div class="lbl" id="ct-periodo-lbl"></div>
+        <button onclick="ctMover(1)" aria-label="Período siguiente">›</button>
+      </div>
+      <div class="num-grid" id="ct-nums"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--text);font-weight:600;margin:0 0 10px;">
+        <input type="checkbox" id="ct-incl-visitas" checked onchange="renderContactosReporte()" style="width:18px;height:18px;margin:0;"> Sumar las visitas
+      </label>
+      <div style="overflow-x:auto;"><table class="tabla-num" id="ct-tabla"></table></div>
+      <button class="export-btn" style="margin-top:12px;" onclick="exportContactosPeriodoCSV()">📥 Descargar reporte del período (CSV)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🕑 Últimos registros</div>
+      <div id="ct-log"></div>
+    </div>
+  </div>
+  <div id="agenda-vista-olvidados" style="display:none;">
+    <div class="card" style="padding:12px 16px;">
+      <div class="card-title">⚠️ Clientes sin visitar hace más de 30 días</div>
+      <div id="agenda-olvidados-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RESPALDO ===== -->
+<div class="page" id="page-respaldo">
+  <div class="card">
+    <div class="card-title">🛟 Copia de seguridad</div>
+    <button class="export-btn" onclick="descargarBackup()">💾 Descargar copia completa (.json)</button>
+    <button class="export-btn" onclick="document.getElementById('backup-file').click()">♻️ Restaurar desde una copia</button>
+    <input type="file" id="backup-file" accept=".json,application/json" style="display:none;" onchange="restaurarBackup(this)">
+    <p class="hint" style="margin-top:4px;">Guarda presupuestos, visitas, agenda, contactos, teléfonos y los datos de la versión anterior.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Exportar (Excel)</div>
+    <button class="export-btn" onclick="exportPresupuestosCSV()">📄 Presupuestos (CSV)</button>
+    <button class="export-btn" onclick="exportVisitasCSV()">🤝 Historial de visitas (CSV)</button>
+    <button class="export-btn" onclick="exportContactosCSV()">💬 Historial de contactos (CSV)</button>
+  </div>
+</div>
+
+<script>
+// ===== BASE =====
+// Datos cargados con la versión anterior (solo lectura)
+function getData() {
+  try { return JSON.parse(localStorage.getItem('agdpctes_v2') || '[]'); }
+  catch(e) { return []; }
+}
+let todayStr = '';
+function actualizarHoy() {
+  const d = new Date();
+  // Fecha local, no UTC
+  todayStr = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  document.getElementById('header-date').textContent = d.toLocaleDateString('es-AR', { weekday:'long', day:'numeric', month:'long' });
+}
+actualizarHoy();
+
+function fmtDate(s) {
+  if (!s) return '';
+  const [y,m,d] = s.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const nav = document.getElementById('nav-' + name);
+  if (nav) nav.classList.add('active');
+  window.scrollTo(0, 0);
+  refrescarPagina(name);
+}
+function refrescarPagina(name) {
+  if (name === 'presup') renderPresupuestos();
+  if (name === 'visitas') {
+    const f = document.getElementById('vi-fecha');
+    f.max = todayStr;
+    if (!f.value) f.value = todayStr;
+    renderVisitas();
+  }
+  if (name === 'agenda') {
+    poblarSelectClientes();
+    renderAgendaDias();
+    renderContactosDia();
+    if (document.getElementById('agenda-vista-contactos').style.display !== 'none') initContactosTab();
+    if (document.getElementById('agenda-vista-olvidados').style.display !== 'none') renderOlvidados();
+  }
+}
+
+// ===== EXPORTS =====
+// Helper: escapar campo CSV correctamente
+function csvField(val) {
+  const s = String(val === null || val === undefined ? '' : val);
+  // Si tiene comas, comillas o saltos de línea, envolver en comillas
+  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+// Comparte o descarga un archivo de texto. En iPhone, sobre todo con la app
+// agregada a la pantalla de inicio, el enlace <a download> no siempre
+// guarda nada — no hay forma visible de fallar, simplemente no pasa nada.
+// La hoja de compartir nativa (navigator.share con un archivo) es la vía
+// confiable en iOS: deja elegir "Guardar en Archivos" directamente.
+async function compartirOdescargarArchivo(content, filename, mimeType) {
+  const blob = (content instanceof Blob) ? content : new Blob([content], { type: mimeType });
+  let compartido = false;
+
+  try {
+    const file = new File([blob], filename, { type: mimeType });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      compartido = true;
+      showToast('✅ Compartido');
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') {
+      // El usuario cerró la hoja de compartir sin elegir nada — no forzamos
+      // una descarga aparte, fue una decisión suya.
+      compartido = true;
+    }
+  }
+  if (compartido) return;
+
+  // Fallback: descarga tradicional (Android, Safari en pestaña, escritorio)
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+    showToast('✅ Archivo descargado');
+  } catch (e2) {
+    showToast('⚠️ No se pudo generar el archivo');
+  }
+}
+
+function downloadCSV(rows, filename) {
+  // BOM UTF-8 para que Excel en español lo abra bien
+  const csv = '\uFEFF' + rows.map(r => Array.isArray(r) ? r.join(',') : '').join('\r\n');
+  compartirOdescargarArchivo(csv, filename, 'text/csv;charset=utf-8;');
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+// ===== CLIENTES =====
+const MAPA_CLIENTES = [];
+const VISITAS_KEY = 'agdpctes_visitas_mapa';
+
+// ── Clientes agregados desde la app ──
+const CLIENTES_EXTRA_KEY = 'agdpctes_clientes_extra';
+function getClientesExtra() {
+  try { return JSON.parse(localStorage.getItem(CLIENTES_EXTRA_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+function saveClientesExtra(arr) {
+  try { localStorage.setItem(CLIENTES_EXTRA_KEY, JSON.stringify(arr)); }
+  catch(e) { showToast('⚠️ Sin espacio para guardar el cliente.'); }
+}
+// Cargar clientes extra al inicio
+getClientesExtra().forEach(c => {
+  if (!MAPA_CLIENTES.some(x => x.cliente === c.cliente)) MAPA_CLIENTES.push(c);
+});
+
+function getVisitas() {
+  try { return JSON.parse(localStorage.getItem(VISITAS_KEY) || '{}'); }
+  catch(e) { return {}; }
+}
+function todosLosClientes() {
+  const nombres = new Set(MAPA_CLIENTES.map(c => c.cliente));
+  Object.keys(getVisitas()).forEach(n => nombres.add(n));
+  try { getPresupuestos().forEach(p => nombres.add(p.cliente)); } catch(e) {}
+  return [...nombres].sort();
+}
+
+function parseFechaFlexible(str) {
+  str = (str || '').trim();
+  const norm = (y, mo, d) => {
+    const yy = String(y).padStart(4, '0');
+    const mm = String(parseInt(mo, 10)).padStart(2, '0');
+    const dd = String(parseInt(d, 10)).padStart(2, '0');
+    if (+mm < 1 || +mm > 12 || +dd < 1 || +dd > 31) return null;
+    return `${yy}-${mm}-${dd}`;
+  };
+  let m;
+  m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return norm(m[1], m[2], m[3]);
+  m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) return norm(m[3], m[2], m[1]);
+  m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})$/);
+  if (m) return norm('20' + m[3], m[2], m[1]);
+  m = str.match(/^(\d{1,2})[\/\-](\d{1,2})$/);
+  if (m) return norm(new Date().getFullYear(), m[2], m[1]);
+  return null;
+}
+
+function buscarClienteExacto(nombre) {
+  const q = normalizarBusqueda(nombre);
+  if (!q) return { match: null, ambiguous: false };
+  let match = MAPA_CLIENTES.find(c => normalizarBusqueda(c.cliente) === q);
+  if (match) return { match, ambiguous: false };
+  const candidatos = MAPA_CLIENTES.filter(c => {
+    const cn = normalizarBusqueda(c.cliente);
+    return cn.includes(q) || q.includes(cn);
+  });
+  if (candidatos.length === 1) return { match: candidatos[0], ambiguous: false };
+  if (candidatos.length > 1) return { match: null, ambiguous: true, candidatos };
+  return { match: null, ambiguous: false };
+}
+
+// ===== VISITAS =====
+const VIS_NOTAS_KEY = 'agdpctes_visitas_notas';
+const VIS_MIGRADO_KEY = 'agdpctes_visitas_migradas';
+let viMes = fechaStr(new Date()).slice(0, 7);
+let viZonaSel = 'all';
+let viClienteSel = '';
+
+function saveVisitas(v) {
+  try { localStorage.setItem(VISITAS_KEY, JSON.stringify(v)); return true; }
+  catch(e) { showToast('⚠️ Sin espacio para guardar visitas.'); return false; }
+}
+function getNotasVisita() {
+  try { return JSON.parse(localStorage.getItem(VIS_NOTAS_KEY) || '{}'); } catch(e) { return {}; }
+}
+function saveNotasVisita(n) {
+  try { localStorage.setItem(VIS_NOTAS_KEY, JSON.stringify(n)); } catch(e) { showToast('⚠️ Sin espacio para guardar la nota.'); }
+}
+// Devuelve true si la visita es nueva. Una sola visita por cliente y por día.
+function registrarVisitaCliente(cliente, fecha, nota) {
+  const v = getVisitas();
+  if (!v[cliente]) v[cliente] = [];
+  const nueva = !v[cliente].includes(fecha);
+  if (nueva) { v[cliente].push(fecha); if (!saveVisitas(v)) return false; }
+  if (nota) {
+    const notas = getNotasVisita(), k = cliente + '|' + fecha;
+    notas[k] = notas[k] && notas[k] !== nota ? notas[k] + ' · ' + nota : nota;
+    saveNotasVisita(notas);
+  }
+  return nueva;
+}
+function borrarVisita(cliente, fecha) {
+  const v = getVisitas();
+  v[cliente] = (v[cliente] || []).filter(f => f !== fecha);
+  if (!v[cliente].length) delete v[cliente];
+  saveVisitas(v);
+  const notas = getNotasVisita();
+  delete notas[cliente + '|' + fecha];
+  saveNotasVisita(notas);
+}
+function ultimaVisita(cliente) {
+  const hoy = fechaStr(new Date());
+  return (getVisitas()[cliente] || []).filter(f => f <= hoy).sort().pop() || null;
+}
+// Pedidos y notas cargados en la versión anterior (Registrar)
+function datosAnteriores(cliente, fecha) {
+  const n = normalizarBusqueda(cliente).trim();
+  const out = [];
+  getData().filter(r => r.fecha === fecha).forEach(r => (r.clientes || []).forEach(c => {
+    if (normalizarBusqueda(c.nombre).trim() !== n) return;
+    (c.pedidos || []).forEach(p => out.push(`${p.cantidad} ${p.producto}`));
+  }));
+  return out.join(' | ');
+}
+// Pasa una sola vez a Visitas lo que se había cargado en Registrar. Los datos originales no se tocan.
+function migrarVisitasDelDiario() {
+  try {
+    if (localStorage.getItem(VIS_MIGRADO_KEY)) return;
+    const v = getVisitas();
+    const conocidos = {};
+    Object.keys(v).concat(MAPA_CLIENTES.map(c => c.cliente)).forEach(n => conocidos[normalizarBusqueda(n).trim()] = n);
+    getData().forEach(r => (r.clientes || []).forEach(c => {
+      const limpio = (c.nombre || '').trim();
+      if (!limpio || !r.fecha) return;
+      const nombre = conocidos[normalizarBusqueda(limpio)] || (conocidos[normalizarBusqueda(limpio)] = limpio);
+      if (!v[nombre]) v[nombre] = [];
+      if (!v[nombre].includes(r.fecha)) v[nombre].push(r.fecha);
+    }));
+    if (saveVisitas(v)) localStorage.setItem(VIS_MIGRADO_KEY, '1');
+  } catch(e) { console.error(e); }
+}
+
+// ── Formulario ──
+function viFiltrar(valor) {
+  const cont = document.getElementById('vi-resultados');
+  document.getElementById('vi-clear').classList.toggle('visible', !!valor);
+  if (valor && valor === viClienteSel) { cont.classList.remove('open'); return; }
+  viClienteSel = '';
+  const q = normalizarBusqueda(valor);
+  const lista = todosLosClientes().filter(n => !q || normalizarBusqueda(n).includes(q) || normalizarBusqueda(getLocalidadCliente(n)).includes(q)).slice(0, 40);
+  cont.innerHTML = (lista.length
+    ? lista.map(n => { const loc = getLocalidadCliente(n); return `<div class="ac-search-item" onmousedown="event.preventDefault();viSeleccionar('${escAttr(n)}')">
+        <div class="ac-search-name">${prEsc(n)}</div>${loc ? `<div class="ac-search-loc">📍 ${prEsc(loc)}</div>` : ''}</div>`; }).join('')
+    : '<div class="ac-search-empty">Sin resultados</div>') + itemClienteNuevo(valor, 'vi');
+  cont.classList.add('open');
+}
+function viSeleccionar(enc) {
+  viClienteSel = decodeURIComponent(enc);
+  document.getElementById('vi-cliente').value = viClienteSel;
+  document.getElementById('vi-clear').classList.add('visible');
+  viCerrar();
+}
+function viCerrar() { document.getElementById('vi-resultados').classList.remove('open'); }
+function viLimpiar() {
+  viClienteSel = '';
+  document.getElementById('vi-cliente').value = '';
+  document.getElementById('vi-clear').classList.remove('visible');
+  viCerrar();
+}
+function viGuardar() {
+  const escrito = document.getElementById('vi-cliente').value.trim();
+  const cliente = viClienteSel || todosLosClientes().find(n => normalizarBusqueda(n) === normalizarBusqueda(escrito));
+  if (!cliente) { showToast(escrito ? 'Elegí un cliente de la lista' : 'Elegí un cliente'); return; }
+  const hoy = fechaStr(new Date());
+  const fecha = document.getElementById('vi-fecha').value || hoy;
+  if (fecha > hoy) { showToast('La visita no puede ser futura. Usá la Agenda.'); return; }
+  const nota = document.getElementById('vi-nota').value.trim();
+  const nueva = registrarVisitaCliente(cliente, fecha, nota);
+  viLimpiar();
+  document.getElementById('vi-nota').value = '';
+  document.getElementById('vi-fecha').value = hoy;
+  viMes = fecha.slice(0, 7);
+  viZonaSel = 'all';
+  renderVisitas();
+  showToast(nueva ? '✅ Visita registrada' : (nota ? '✅ Nota agregada a esa visita' : 'Ya tenías una visita ese día'));
+}
+
+// ── Resumen del mes ──
+function viMover(n) {
+  const [y, m] = viMes.split('-').map(Number);
+  viMes = fechaStr(new Date(y, m - 1 + n, 1)).slice(0, 7);
+  renderVisitas();
+}
+function viSetZona(z) { viZonaSel = z; renderVisitas(); }
+function viEnZona(cliente) { return viZonaSel === 'all' || getZonaDeLocalidad(getLocalidadCliente(cliente)) === viZonaSel; }
+function viMesLabel() { const [y, m] = viMes.split('-'); return NOMBRES_MES[Number(m) - 1] + ' ' + y; }
+function semanaDelMes(fecha) { return Math.min(4, Math.ceil(Number(fecha.slice(8, 10)) / 7)); }
+function viDatosMes() {
+  const visitas = getVisitas();
+  const { desde, hasta } = rangoDeMes(viMes);
+  const contactos = getContactos().filter(c => c.fecha >= desde && c.fecha <= hasta);
+  const nombres = new Set(Object.keys(visitas).concat(contactos.map(c => c.cliente)));
+  const filas = [];
+  nombres.forEach(cliente => {
+    if (!viEnZona(cliente)) return;
+    const fechas = (visitas[cliente] || []).filter(f => f.slice(0, 7) === viMes);
+    const sem = [0, 0, 0, 0];
+    fechas.forEach(f => sem[semanaDelMes(f) - 1]++);
+    const ct = contactos.filter(c => c.cliente === cliente).length;
+    if (fechas.length || ct) filas.push({ cliente, fechas, n: fechas.length, sem, ct });
+  });
+  filas.sort((a, b) => b.n - a.n || b.ct - a.ct || a.cliente.localeCompare(b.cliente));
+  return filas;
+}
+function renderVisitas() {
+  const filas = viDatosMes();
+  const visitados = new Set(filas.filter(f => f.n).map(f => f.cliente));
+  const total = filas.reduce((s, f) => s + f.n, 0);
+  const sinVisitar = MAPA_CLIENTES.filter(c => viEnZona(c.cliente) && !visitados.has(c.cliente)).length;
+  document.getElementById('vi-mes-lbl').textContent = viMesLabel();
+  prZonaChips('vi-zonas', viZonaSel, 'viSetZona', true);
+  document.getElementById('vi-nums').innerHTML = [
+    [total, 'Visitas'], [visitados.size, 'Clientes visitados'], [sinVisitar, 'Sin visitar'], [filas.reduce((s, f) => s + f.ct, 0), 'WhatsApp y llamadas'],
+  ].map(([v, l]) => `<div class="num-box"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  const barras = document.getElementById('vi-barras');
+  if (viZonaSel === 'all') {
+    const tot = { CHACO: 0, CORRIENTES: 0, FORMOSA: 0 };
+    filas.forEach(f => { const z = getZonaDeLocalidad(getLocalidadCliente(f.cliente)); if (z) tot[z] += f.n; });
+    const max = Math.max(1, ...Object.values(tot));
+    barras.innerHTML = Object.entries(tot).map(([z, v]) => `<div class="zb-row"><div class="zb-n">${ZONAS[z].nombre}</div>
+      <div class="zb-bar"><div class="zb-fill" style="width:${Math.round(v / max * 100)}%"></div></div><div class="zb-v">${v}</div></div>`).join('');
+  } else barras.innerHTML = '';
+
+  const celda = v => `<td class="${v ? '' : 'cero'}">${v}</td>`;
+  const tabla = document.getElementById('vi-tabla');
+  const suma = fn => filas.reduce((s, f) => s + fn(f), 0);
+  tabla.innerHTML = filas.length
+    ? `<thead><tr><th>Cliente</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>Visitas</th><th>💬📞</th></tr></thead>
+      <tbody>${filas.map(f => `<tr data-cliente="${escAttr(f.cliente)}"><td>${prEsc(f.cliente)}<span class="sub">${prEsc(getLocalidadCliente(f.cliente))}</span></td>
+        ${f.sem.map(celda).join('')}<td class="tot">${f.n}</td>${celda(f.ct)}</tr>`).join('')}</tbody>
+      <tfoot><tr><td>Total</td>${[0, 1, 2, 3].map(i => `<td>${suma(f => f.sem[i])}</td>`).join('')}<td>${total}</td><td>${suma(f => f.ct)}</td></tr></tfoot>`
+    : '<tbody><tr><td class="tabla-vacia">Sin visitas ni contactos en este período.</td></tr></tbody>';
+  tabla.querySelectorAll('tbody tr[data-cliente]').forEach(tr => tr.onclick = () => viDetalle(decodeURIComponent(tr.dataset.cliente)));
+
+  const notas = getNotasVisita();
+  const lista = filas.flatMap(f => f.fechas.map(fecha => ({ cliente: f.cliente, fecha })))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || a.cliente.localeCompare(b.cliente));
+  document.getElementById('vi-lista').innerHTML = lista.length
+    ? lista.map(x => viItem(x.cliente, x.fecha, notas, true)).join('')
+    : '<div class="tabla-vacia">Todavía no hay visitas en este mes.</div>';
+}
+function viItem(cliente, fecha, notas, conNombre) {
+  const nota = notas[cliente + '|' + fecha], prev = datosAnteriores(cliente, fecha);
+  return `<div class="ct-log-item"><div class="ico">🤝</div>
+    <div class="txt"><b>${conNombre ? prEsc(cliente) : fmtDate(fecha)}</b>${nota ? `<div class="meta">${prEsc(nota)}</div>` : ''}${prev ? `<div class="meta">📦 ${prEsc(prev)}</div>` : ''}</div>
+    ${conNombre ? `<div class="meta">${fmtDate(fecha).slice(0, 5)}</div>` : ''}
+    <button class="ac-del" onclick="viEliminar('${escAttr(cliente)}','${fecha}',${!conNombre})" aria-label="Borrar visita">×</button></div>`;
+}
+function viEliminar(enc, fecha, enDetalle) {
+  const cliente = decodeURIComponent(enc);
+  if (!confirm(`¿Borrar la visita a ${cliente} del ${fmtDate(fecha)}?`)) return;
+  borrarVisita(cliente, fecha);
+  renderVisitas();
+  if (enDetalle) viDetalle(cliente);
+  showToast('Visita borrada');
+}
+function viDetalle(cliente) {
+  const fechas = (getVisitas()[cliente] || []).slice().sort().reverse();
+  const notas = getNotasVisita();
+  const tel = telefonoParaMostrar(getTelefonos()[cliente] || '');
+  const loc = getLocalidadCliente(cliente);
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">${prEsc(cliente)}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">${[loc && '📍 ' + prEsc(loc), tel && '📱 ' + tel, fechas.length + ' visita(s) en total'].filter(Boolean).join(' · ')}</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button class="accion-btn wa" style="margin:0;" onclick="closeModal();abrirWhatsAppEnc('${escAttr(cliente)}')">💬 WhatsApp</button>
+      <button class="accion-btn tel" style="margin:0;" onclick="closeModal();llamarClienteEnc('${escAttr(cliente)}')">📞 Llamar</button>
+    </div>
+    ${fechas.length ? fechas.map(f => viItem(cliente, f, notas, false)).join('') : '<div class="tabla-vacia">Sin visitas registradas.</div>'}
+  `);
+}
+function exportTablaVisitasCSV() {
+  const filas = viDatosMes();
+  if (!filas.length) { showToast('No hay datos en este período'); return; }
+  const rows = [['Cliente', 'Localidad', 'Zona', 'Semana 1', 'Semana 2', 'Semana 3', 'Semana 4', 'Visitas', 'WhatsApp y llamadas']];
+  filas.forEach(f => {
+    const loc = getLocalidadCliente(f.cliente), z = getZonaDeLocalidad(loc);
+    rows.push([csvField(f.cliente), csvField(loc), z ? ZONAS[z].nombre : '', ...f.sem, f.n, f.ct]);
+  });
+  downloadCSV(rows, 'visitas_' + viMes + (viZonaSel === 'all' ? '' : '_' + viZonaSel.toLowerCase()) + '.csv');
+}
+function exportVisitasCSV() {
+  const notas = getNotasVisita();
+  const todas = Object.entries(getVisitas()).flatMap(([cliente, fechas]) => fechas.map(fecha => ({ cliente, fecha })))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.cliente.localeCompare(b.cliente));
+  if (!todas.length) { showToast('Todavía no registraste visitas'); return; }
+  const rows = [['Fecha', 'Cliente', 'Localidad', 'Nota', 'Pedidos anteriores']];
+  todas.forEach(x => rows.push([fmtDate(x.fecha), x.cliente, getLocalidadCliente(x.cliente), notas[x.cliente + '|' + x.fecha] || '', datosAnteriores(x.cliente, x.fecha)].map(csvField)));
+  downloadCSV(rows, 'historial_visitas_' + todayStr + '.csv');
+}
+
+// ── Cliente nuevo ──
+// destino: buscador desde el que se pidió ('pr', 'vi', 'ag' o 'ct'), para dejarlo elegido al guardar
+let ncDestino = '';
+function itemClienteNuevo(valor, destino) {
+  const t = (valor || '').trim();
+  if (!t) return '';
+  const q = normalizarBusqueda(t);
+  if (todosLosClientes().some(n => normalizarBusqueda(n) === q)) return '';
+  return `<div class="ac-search-item ac-nuevo" onmousedown="event.preventDefault()" onclick="abrirNuevoCliente('${destino}','${escAttr(t)}')">➕ Cargar “${prEsc(t)}” como cliente nuevo</div>`;
+}
+function abrirNuevoCliente(destino, nombreEnc) {
+  ncDestino = destino || '';
+  if (document.activeElement) document.activeElement.blur();
+  document.querySelectorAll('.ac-search-results').forEach(c => c.classList.remove('open'));
+  const agregados = getClientesExtra();
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">➕ Cliente nuevo</div>
+    <label>Nombre del cliente</label>
+    <input type="text" id="nc-nombre" placeholder="Nombre o razón social" value="${prEsc(nombreEnc ? decodeURIComponent(nombreEnc) : '')}">
+    <label>Localidad</label>
+    <input type="text" id="nc-localidad" placeholder="Ej: Resistencia" list="nc-localidades">
+    <datalist id="nc-localidades">${[...new Set(MAPA_CLIENTES.map(c => c.localidad).concat(LOCALIDADES_SUGERIDAS))].filter(Boolean).sort().map(l => `<option value="${prEsc(l)}">`).join('')}</datalist>
+    <label>WhatsApp (opcional)</label>
+    <input type="tel" id="nc-tel" placeholder="Ej: 362 4123456 (sin 0 ni 15)" value="${destino === 'pr' ? prEsc(document.getElementById('pr-tel').value) : ''}">
+    <button class="save-btn" style="margin-top:16px;" onclick="guardarNuevoCliente()">✅ Guardar cliente</button>
+    <button class="link-btn" style="margin-top:10px;" onclick="abrirPegarClientes()">📋 Pegar una lista de clientes (desde Excel)</button>
+    ${agregados.length ? `<label style="margin-top:18px;">Clientes que agregaste</label>${agregados.map(c => `<div class="ct-log-item"><div class="txt"><b>${prEsc(c.cliente)}</b><span class="meta">${prEsc(c.localidad)}</span></div>
+      <button class="ac-del" onclick="eliminarClienteExtra('${escAttr(c.cliente)}')" aria-label="Eliminar cliente">🗑</button></div>`).join('')}` : ''}
+  `);
+}
+function guardarNuevoCliente() {
+  // Las comillas dobles rompen los botones de las listas
+  const nombre = document.getElementById('nc-nombre').value.replace(/"/g, "'").trim();
+  const localidad = document.getElementById('nc-localidad').value.trim();
+  if (!nombre) { showToast('Ingresá el nombre del cliente'); return; }
+  if (!localidad) { showToast('Ingresá la localidad'); return; }
+  if (MAPA_CLIENTES.some(c => normalizarBusqueda(c.cliente) === normalizarBusqueda(nombre))) { showToast('Ya existe un cliente con ese nombre'); return; }
+  const telRaw = document.getElementById('nc-tel').value.trim();
+  if (telRaw) {
+    const tel = normalizarTelefono(telRaw);
+    if (!tel) { showToast('⚠️ Revisá el número: código de área + número, 10 dígitos'); return; }
+    const tels = getTelefonos(); tels[nombre] = tel; saveTelefonos(tels);
+  }
+  const nuevo = { cliente: nombre, localidad, custom: true };
+  MAPA_CLIENTES.push(nuevo);
+  saveClientesExtra(getClientesExtra().concat(nuevo));
+  closeModal();
+  usarClienteNuevo(nombre);
+  showToast('✅ Cliente agregado');
+}
+function usarClienteNuevo(nombre) {
+  const activa = document.querySelector('.page.active').id.replace('page-', '');
+  const destino = ncDestino || (activa === 'visitas' ? 'vi' : '');
+  ncDestino = '';
+  if (activa === 'agenda') { poblarSelectClientes(); renderContactosDia(); }
+  if (destino === 'pr') prSeleccionar(escAttr(nombre));
+  if (destino === 'vi') viSeleccionar(escAttr(nombre));
+  if (destino === 'ag') seleccionarClienteAgenda(nombre);
+  if (destino === 'ct') ctSeleccionar(escAttr(nombre));
+  if (activa === 'visitas') renderVisitas();
+}
+function eliminarClienteExtra(enc) {
+  const nombre = decodeURIComponent(enc);
+  if (!confirm(`¿Eliminar el cliente "${nombre}"? Se borra también su historial de visitas.`)) return;
+  const i = MAPA_CLIENTES.findIndex(c => c.cliente === nombre && c.custom);
+  if (i !== -1) MAPA_CLIENTES.splice(i, 1);
+  saveClientesExtra(getClientesExtra().filter(c => c.cliente !== nombre));
+  (getVisitas()[nombre] || []).forEach(f => borrarVisita(nombre, f));
+  if (viClienteSel === nombre) viLimpiar();
+  renderVisitas();
+  abrirNuevoCliente();
+  showToast('Cliente eliminado');
+}
+
+
+// ── Pegar una lista de clientes ──
+function abrirPegarClientes() {
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">📋 Pegar lista de clientes</div>
+    <p class="hint" style="text-align:left;margin-bottom:8px;">
+      Un cliente por línea, con columnas <b>Cliente, Localidad, WhatsApp</b> (la localidad y el WhatsApp son opcionales). Podés copiar las columnas de Excel y pegarlas acá, o separarlas con punto y coma. Los que ya existen se saltean.
+    </p>
+    <textarea id="pegar-clientes-texto" class="notes-area" style="min-height:180px;" placeholder="Juan Pérez; Resistencia; 362 4123456
+Estancia La Aurora; Goya
+Cooperativa del Norte; Clorinda; 3718 654321"></textarea>
+    <button class="save-btn" style="margin-top:10px;" onclick="procesarPegarClientes()">✅ Cargar clientes</button>
+    <div id="pegar-clientes-resultado" style="margin-top:12px;font-size:13px;text-align:left;"></div>
+  `);
+}
+function procesarPegarClientes() {
+  const texto = document.getElementById('pegar-clientes-texto').value;
+  const lineas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lineas.length) { showToast('Pegá al menos un cliente'); return; }
+  const existentes = new Set(todosLosClientes().map(normalizarBusqueda));
+  const nuevos = [], tels = {}, telMalos = [];
+  let repetidos = 0, sinZona = 0;
+  lineas.forEach((linea, i) => {
+    const partes = linea.split(/\t|;/).map(s => s.trim());
+    let nombre = partes[0], localidad = '', tel = '';
+    if (partes.length >= 3) { localidad = partes[1]; tel = partes[2]; }
+    else if (partes.length === 2) { if (/^[+\d][\d\s().\-]{7,}$/.test(partes[1])) tel = partes[1]; else localidad = partes[1]; }
+    nombre = nombre.replace(/"/g, "'").replace(/\s+/g, ' ').trim();
+    localidad = localidad.replace(/"/g, "'").replace(/\s+/g, ' ').trim();
+    if (!nombre) return;
+    if (i === 0 && /^(cliente|clientes|nombre|razon social)$/.test(normalizarBusqueda(nombre).trim())) return;
+    const clave = normalizarBusqueda(nombre);
+    if (existentes.has(clave)) { repetidos++; return; }
+    existentes.add(clave);
+    if (!getZonaDeLocalidad(localidad)) sinZona++;
+    nuevos.push({ cliente: nombre, localidad, custom: true });
+    if (tel) { const n = normalizarTelefono(tel); if (n) tels[nombre] = n; else telMalos.push(nombre); }
+  });
+  const res = document.getElementById('pegar-clientes-resultado');
+  if (!nuevos.length) {
+    res.innerHTML = `<div style="background:var(--orange-pale);border-radius:8px;padding:10px 12px;">No se agregó ningún cliente nuevo${repetidos ? ` (${repetidos} ya estaban cargados)` : ''}.</div>`;
+    return;
+  }
+  try { localStorage.setItem(CLIENTES_EXTRA_KEY, JSON.stringify(getClientesExtra().concat(nuevos))); }
+  catch(e) { showToast('⚠️ Sin espacio para guardar los clientes.'); return; }
+  MAPA_CLIENTES.push(...nuevos);
+  if (Object.keys(tels).length) saveTelefonos(Object.assign(getTelefonos(), tels));
+  res.innerHTML = `<div style="background:var(--green-pale);border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+      <strong>✅ ${nuevos.length}</strong> cliente${nuevos.length === 1 ? '' : 's'} agregado${nuevos.length === 1 ? '' : 's'}${repetidos ? ` · <strong>${repetidos}</strong> ya estaba${repetidos === 1 ? '' : 'n'}` : ''}${Object.keys(tels).length ? ` · ${Object.keys(tels).length} con WhatsApp` : ''}${sinZona ? ` · ${sinZona} sin zona (falta la localidad o no la reconozco)` : ''}</div>`
+    + (telMalos.length ? `<div><strong>⚠️ Número no válido (${telMalos.length}):</strong>${telMalos.map(n => `<div style="color:var(--muted);font-size:12px;">${prEsc(n)}</div>`).join('')}<div style="color:var(--muted);font-size:12px;margin-top:4px;">Se cargaron igual, sin teléfono. Usá código de área + número, 10 dígitos.</div></div>` : '');
+  document.getElementById('pegar-clientes-texto').value = '';
+  showToast(`✅ ${nuevos.length} cliente${nuevos.length === 1 ? '' : 's'} cargado${nuevos.length === 1 ? '' : 's'}`);
+  if (typeof renderVisitas === 'function') renderVisitas();
+}
+
+// ── Carga en bloque ──
+function abrirCargaMasivaVisitas() {
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">📋 Cargar visitas en bloque</div>
+    <p class="hint" style="text-align:left;margin-bottom:8px;">
+      Una visita por línea, con el formato <strong>fecha, cliente</strong>.<br>
+      Fechas: 04/08/2026, 04/08/26 o 04/08 (toma el año actual).<br>
+      El nombre del cliente no hace falta que sea exacto — con que se reconozca alcanza.
+    </p>
+    <textarea id="carga-masiva-texto" class="notes-area" style="min-height:180px;" placeholder="04/08/2026, Morgenstern Elio Andres
+05/08/2026, Otto Gerardo
+06/08, Pindo SA"></textarea>
+    <button class="save-btn" style="margin-top:10px;" onclick="procesarCargaMasivaVisitas()">✅ Procesar y registrar</button>
+    <div id="carga-masiva-resultado" style="margin-top:12px;font-size:13px;text-align:left;"></div>
+  `);
+}
+
+function procesarCargaMasivaVisitas() {
+  const texto = document.getElementById('carga-masiva-texto').value;
+  const lineas = texto.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lineas.length) { showToast('Pegá al menos una línea'); return; }
+
+  let ok = 0, dup = 0;
+  const noEncontrado = [], fechaInvalida = [], ambiguo = [];
+
+  lineas.forEach(linea => {
+    const idx = linea.search(/[,\t]/);
+    if (idx === -1) { noEncontrado.push(linea + ' — falta la coma entre fecha y cliente'); return; }
+    const fechaTxt = linea.slice(0, idx).trim();
+    const clienteTxt = linea.slice(idx + 1).trim();
+    const fecha = parseFechaFlexible(fechaTxt);
+    if (!fecha) { fechaInvalida.push(linea); return; }
+    if (fecha > todayStr) { fechaInvalida.push(linea + ' — fecha futura'); return; }
+
+    const { match, ambiguous, candidatos } = buscarClienteExacto(clienteTxt);
+    if (ambiguous) { ambiguo.push(linea + ' → coincide con: ' + candidatos.map(c => c.cliente).join(' / ')); return; }
+    if (!match) { noEncontrado.push(linea); return; }
+
+    if (registrarVisitaCliente(match.cliente, fecha, '')) ok++; else dup++;
+  });
+
+  renderVisitas();
+
+  let resumen = `<div style="background:var(--green-pale);border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+    <strong>✅ ${ok}</strong> visita${ok===1?'':'s'} registrada${ok===1?'':'s'}${dup ? ` · <strong>${dup}</strong> ya existía${dup===1?'':'n'}` : ''}
+  </div>`;
+  if (fechaInvalida.length) {
+    resumen += `<div style="margin-bottom:6px;"><strong>⚠️ Fecha no reconocida (${fechaInvalida.length}):</strong>` +
+      fechaInvalida.map(l => `<div style="color:var(--muted);font-size:12px;">${prEsc(l)}</div>`).join('') + `</div>`;
+  }
+  if (ambiguo.length) {
+    resumen += `<div style="margin-bottom:6px;"><strong>⚠️ Nombre ambiguo (${ambiguo.length}):</strong>` +
+      ambiguo.map(l => `<div style="color:var(--muted);font-size:12px;">${prEsc(l)}</div>`).join('') + `</div>`;
+  }
+  if (noEncontrado.length) {
+    resumen += `<div><strong>⚠️ Cliente no encontrado (${noEncontrado.length}):</strong>` +
+      noEncontrado.map(l => `<div style="color:var(--muted);font-size:12px;">${prEsc(l)}</div>`).join('') + `</div>`;
+  }
+
+  document.getElementById('carga-masiva-resultado').innerHTML = resumen;
+  if (!fechaInvalida.length && !ambiguo.length && !noEncontrado.length) {
+    document.getElementById('carga-masiva-texto').value = '';
+  }
+  showToast(`✅ ${ok} visita${ok===1?'':'s'} cargada${ok===1?'':'s'}`);
+}
+
+// ===== PWA: mostrar banner de instalación en iPhone =====
+function isIos() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+function isInStandaloneMode() {
+  return ('standalone' in window.navigator) && window.navigator.standalone;
+}
+
+function dismissPwaBanner() {
+  document.getElementById('pwa-banner').style.display = 'none';
+  try { localStorage.setItem('pwa_banner_dismissed', '1'); } catch(e) {}
+}
+
+// Mostrar banner solo en iPhone, solo si no está instalada, y solo si no fue descartado
+if (isIos() && !isInStandaloneMode()) {
+  const dismissed = (() => { try { return localStorage.getItem('pwa_banner_dismissed'); } catch(e) { return null; } })();
+  if (!dismissed) {
+    // Mostrar después de 1.5s para no interrumpir la carga
+    setTimeout(() => {
+      document.getElementById('pwa-banner').style.display = 'flex';
+    }, 1500);
+  }
+}
+
+
+
+// ===== AGENDA =====
+const AGENDA_KEY = 'agdpctes_agenda_v2';
+
+const ZONAS = {
+  CHACO:      { nombre: 'Chaco',      emoji: '🟠', localidades: ['chaco','resistencia','barranqueras','fontana','puerto vilelas','roque saenz pena','saenz pena','villa angela','charata','las brenas','general san martin','quitilipi','machagai','pampa del infierno','tres isletas','juan jose castelli','castelli','presidencia de la plaza','corzuela','general pinedo','hermoso campo','charadai','la leonesa','las palmas','makalle','margarita belen','san bernardo','la verde','colonia elisa','presidencia roca','pampa almiron','gancedo','avia terai','campo largo','concepcion del bermejo','general vedia','la escondida','santa sylvina','villa berthet','napenay','pinedo'] },
+  CORRIENTES: { nombre: 'Corrientes', emoji: '🟢', localidades: ['corrientes','goya','mercedes','curuzu cuatia','paso de los libres','monte caseros','bella vista','esquina','santo tome','ituzaingo','virasoro','saladas','san luis del palmar','santa lucia','empedrado','alvear','sauce','mocoretá','mocoreta','concepcion','colonia liebig','lavalle','la cruz','yapeyu','san roque','mburucuya','san cosme','itati','riachuelo','caa cati','berón de astrada','beron de astrada','gobernador virasoro','garruchos','chavarria','perugorria','juan pujol','felipe yofre','colonia carlos pellegrini','loreto','san miguel','bonpland'] },
+  FORMOSA:    { nombre: 'Formosa',    emoji: '🔵', localidades: ['formosa','clorinda','pirane','el colorado','ibarreta','las lomitas','laguna blanca','herradura','ingeniero juarez','comandante fontana','estanislao del campo','general guemes','villa dos trece','laguna naick neck','palo santo','misión laishí','mision laishi','villa escolar','gran guardia','pozo del tigre','riacho he he','general mansilla','pozo del mortero','laguna yema','espinillo','buena vista','san martin ii','fortin lugones','tres lagunas'] }
+};
+const LOCALIDADES_SUGERIDAS = ['Resistencia','Barranqueras','Fontana','Puerto Vilelas','Presidencia Roque Sáenz Peña','Villa Ángela','Charata','Las Breñas','General San Martín','Quitilipi','Machagai','Juan José Castelli','Tres Isletas','Corrientes','Goya','Mercedes','Curuzú Cuatiá','Paso de los Libres','Monte Caseros','Bella Vista','Esquina','Santo Tomé','Ituzaingó','Virasoro','Saladas','San Luis del Palmar','Santa Lucía','Empedrado','Alvear','Sauce','Formosa','Clorinda','Pirané','El Colorado','Ibarreta','Las Lomitas','Laguna Blanca','Herradura','Ingeniero Juárez','Comandante Fontana','Estanislao del Campo','General Güemes'];
+
+// Días de ruta: se puede cambiar según cómo se organice cada semana.
+const RUTINA_DIA = {
+  1: { tipo: 'contacto', label: '📞 Llamados y WhatsApp', zona: null },
+  2: { tipo: 'ruta',     label: '🚗 Corrientes',          zona: 'CORRIENTES' },
+  3: { tipo: 'ruta',     label: '🚗 Chaco',               zona: 'CHACO' },
+  4: { tipo: 'ruta',     label: '🚗 Formosa',             zona: 'FORMOSA' },
+  5: { tipo: 'admin',    label: '📋 Administración',      zona: null },
+  6: { tipo: 'libre',    label: '🏖 Sábado',              zona: null },
+  0: { tipo: 'libre',    label: '🏖 Domingo',             zona: null }
+};
+
+function getZonaDeLocalidad(localidad) {
+  if (!localidad) return null;
+  const l = localidad.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for (const [key, z] of Object.entries(ZONAS)) {
+    if (z.localidades.some(loc => l.includes(loc.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))) return key;
+  }
+  return null;
+}
+
+function getAgenda() {
+  try { return JSON.parse(localStorage.getItem(AGENDA_KEY) || '{}'); } catch(e) { return {}; }
+}
+function saveAgenda(a) {
+  try { localStorage.setItem(AGENDA_KEY, JSON.stringify(a)); } catch(e) { showToast('⚠️ Sin espacio'); }
+}
+
+let agendaDiaActivo = null;
+let agendaTipoSel = 'visita';
+
+function getSemanaActual() {
+  const hoy = new Date();
+  const dow = hoy.getDay();
+  const lunes = new Date(hoy);
+  lunes.setDate(hoy.getDate() - (dow === 0 ? 6 : dow - 1));
+  const dias = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(lunes);
+    d.setDate(lunes.getDate() + i);
+    const str = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    dias.push({ str, d });
+  }
+  return dias;
+}
+
+const NOMBRES_DIA = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+function renderAgendaDias() {
+  const dias = getSemanaActual();
+  const hoyStr = todayStr;
+  if (!agendaDiaActivo) agendaDiaActivo = hoyStr;
+  const agenda = getAgenda();
+  const el = document.getElementById('agenda-dias');
+  el.innerHTML = dias.map(({ str, d }) => {
+    const dow = d.getDay();
+    const rutina = RUTINA_DIA[dow];
+    const cantContactos = (agenda[str] || []).length;
+    const emoji = rutina.zona ? ZONAS[rutina.zona].emoji : (rutina.tipo === 'contacto' ? '📞' : rutina.tipo === 'admin' ? '📋' : '');
+    return `<button class="agenda-dia-tab ${str===hoyStr?'hoy':''} ${str===agendaDiaActivo?'activo':''}" onclick="selDiaAgenda('${str}')">
+      <span style="font-size:10px;">${NOMBRES_DIA[dow]}</span>
+      <span class="dia-num">${d.getDate()}</span>
+      <span style="font-size:11px;">${emoji}</span>
+      ${cantContactos > 0 ? `<span style="font-size:10px;background:rgba(255,255,255,0.3);border-radius:10px;padding:1px 5px;">${cantContactos}</span>` : ''}
+    </button>`;
+  }).join('');
+}
+
+function selDiaAgenda(str) {
+  agendaDiaActivo = str;
+  renderAgendaDias();
+  renderContactosDia();
+}
+
+
+function semaforo(nombreCliente) {
+  const ult = ultimaVisita(nombreCliente);
+  if (!ult) return 'gris';
+  const diasAtras = Math.floor((new Date(todayStr) - new Date(ult)) / 86400000);
+  if (diasAtras <= 14) return 'verde';
+  if (diasAtras <= 30) return 'amarillo';
+  return 'rojo';
+}
+
+function ultimaVisitaTexto(nombreCliente) {
+  const ult = ultimaVisita(nombreCliente);
+  if (!ult) return 'Sin visitas registradas';
+  const diasAtras = Math.floor((new Date(todayStr) - new Date(ult)) / 86400000);
+  if (diasAtras === 0) return 'Visitado hoy';
+  if (diasAtras === 1) return 'Visitado ayer';
+  return `Última visita: hace ${diasAtras} días (${fmtDate(ult)})`;
+}
+
+function renderContactosDia() {
+  const agenda = getAgenda();
+  const contactos = agenda[agendaDiaActivo] || [];
+  const el = document.getElementById('agenda-contactos-list');
+  const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const partes = agendaDiaActivo.split('-');
+  const fd = new Date(+partes[0], +partes[1]-1, +partes[2]);
+  const dow = fd.getDay();
+  const titulo = DIAS[dow] + ' ' + fmtDate(agendaDiaActivo);
+  const rutina = RUTINA_DIA[dow];
+  const tipoLabel = { visita: '🤝 Visita', llamado: '📞 Llamado', whatsapp: '💬 WhatsApp' };
+  const bannerColor = rutina.tipo === 'ruta' ? 'var(--green)' : rutina.tipo === 'contacto' ? 'var(--blue)' : '#795548';
+  let bannerExtra = '';
+  if (rutina.zona) {
+    const z = ZONAS[rutina.zona];
+    bannerExtra = `<div style="font-size:11px;opacity:0.85;margin-top:3px;">${z.localidades.slice(0,5).map(l=>l.charAt(0).toUpperCase()+l.slice(1)).join(' · ')}...</div>`;
+  }
+  let sugerenciasHTML = '';
+  if (rutina.zona && contactos.length < 3) {
+    const clientesZona = MAPA_CLIENTES
+      .filter(mc => getZonaDeLocalidad(mc.localidad) === rutina.zona)
+      .filter(mc => !contactos.some(c => c.cliente === mc.cliente))
+      .map(mc => ({ ...mc, sem: semaforo(mc.cliente) }))
+      .sort((a,b) => { const o={rojo:0,gris:1,amarillo:2,verde:3}; return (o[a.sem]??4)-(o[b.sem]??4); })
+      .slice(0, 5);
+    if (clientesZona.length > 0) {
+      sugerenciasHTML = `<div class="card" style="margin-bottom:10px;padding:12px 14px;">
+        <div class="card-title">💡 Sugeridos — ${ZONAS[rutina.zona].nombre}</div>
+        ${clientesZona.map(mc => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div class="ac-semaforo ${mc.sem}" style="width:10px;height:10px;border-radius:50%;flex-shrink:0;"></div>
+          <div style="flex:1;"><div style="font-weight:700;font-size:13px;">${mc.cliente}</div>
+          <div style="font-size:11px;color:var(--muted);">📍 ${mc.localidad} · ${ultimaVisitaTexto(mc.cliente)}</div></div>
+          <button onclick="agregarSugerido('${mc.cliente.replace(/'/g,"\\'")}','${mc.localidad.replace(/'/g,"\\'")}')
+" style="background:var(--green);color:white;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">+ Agregar</button>
+        </div>`).join('')}
+      </div>`;
+    }
+  }
+  const headerHTML = `<div style="background:${bannerColor};color:white;border-radius:10px;padding:12px 14px;margin-bottom:12px;">
+    <div style="font-weight:700;font-size:14px;">${rutina.label}</div>
+    <div style="font-size:12px;opacity:0.9;margin-top:2px;">${titulo}</div>${bannerExtra}</div>`;
+  if (contactos.length === 0) {
+    el.innerHTML = headerHTML + sugerenciasHTML + `<div class="card" style="text-align:center;padding:24px 16px;color:var(--muted);"><div style="font-size:32px;margin-bottom:8px;">📋</div><div style="font-size:13px;">No hay contactos. Agregá uno o usá las sugerencias.</div></div>`;
+    return;
+  }
+  const ordenados = [...contactos].map((c,i) => ({...c,_i:i}));
+  ordenados.sort((a,b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    const o={rojo:0,gris:1,amarillo:2,verde:3};
+    return (o[semaforo(a.cliente)]??4)-(o[semaforo(b.cliente)]??4);
+  });
+  const hechos = contactos.filter(c=>c.done).length;
+  el.innerHTML = headerHTML + sugerenciasHTML + `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div class="card-title" style="margin:0;">📋 ${contactos.length} contacto${contactos.length>1?'s':''}</div>
+      <div style="font-size:12px;color:var(--muted);">${hechos}/${contactos.length} hechos</div>
+    </div>
+    ${ordenados.map(c => {
+      const sem = semaforo(c.cliente);
+      return `<div class="agenda-contacto" style="${c.done?'opacity:0.5;':''}">
+        <div class="ac-semaforo ${sem}"></div>
+        <div class="ac-body">
+          <div class="ac-nombre" style="${c.done?'text-decoration:line-through;':''}">${c.cliente}</div>
+          <div class="ac-loc">📍 ${c.localidad||''}</div>
+          <span class="ac-tipo ${c.tipo}">${tipoLabel[c.tipo]||c.tipo}</span>
+          ${c.producto?`<div class="ac-prod">🎯 ${c.producto}</div>`:''}
+          <div class="ac-ultima">${ultimaVisitaTexto(c.cliente)}</div>
+        </div>
+        <div class="ac-actions">
+          ${c.tipo==='whatsapp' && !c.done ? `<button class="ac-quick" style="background:#1f9d48;" onclick="agendaContactar('${agendaDiaActivo}',${c._i})" aria-label="Abrir WhatsApp">💬</button>` : ''}
+          ${c.tipo==='llamado' && !c.done ? `<button class="ac-quick" style="background:var(--blue);" onclick="agendaContactar('${agendaDiaActivo}',${c._i})" aria-label="Llamar">📞</button>` : ''}
+          <button class="ac-check ${c.done?'done':''}" onclick="toggleDoneAgenda('${agendaDiaActivo}',${c._i})">${c.done?'✓':''}</button>
+          <button class="ac-del" onclick="eliminarContactoAgenda('${agendaDiaActivo}',${c._i})">×</button>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+function agregarSugerido(cliente, localidad) {
+  const agenda = getAgenda();
+  if (!agenda[agendaDiaActivo]) agenda[agendaDiaActivo] = [];
+  if (agenda[agendaDiaActivo].some(c => c.cliente === cliente)) { showToast('Ya está en la agenda'); return; }
+  const dow = new Date(agendaDiaActivo.replace(/-/g,'/')).getDay();
+  const rutina = RUTINA_DIA[dow];
+  agenda[agendaDiaActivo].push({ cliente, localidad, tipo: rutina.tipo === 'contacto' ? 'llamado' : 'visita', producto: '', done: false, agregado: Date.now() });
+  saveAgenda(agenda);
+  renderAgendaDias();
+  renderContactosDia();
+  showToast('✅ ' + cliente + ' agregado');
+}
+
+function selTipo(tipo) {
+  agendaTipoSel = tipo;
+  ['visita','llamado','whatsapp'].forEach(t => {
+    document.getElementById('tbtn-'+t).className = 'tipo-btn' + (t===tipo?' sel-'+t:'');
+  });
+}
+
+let agendaClienteSeleccionado = '';
+let agendaZonaActiva = null;
+let agendaClientesTodos = [];
+
+function poblarSelectClientes() {
+  agendaZonaActiva = null;
+  if (agendaDiaActivo) {
+    const partes = agendaDiaActivo.split('-');
+    const fd = new Date(+partes[0],+partes[1]-1,+partes[2]);
+    const rutina = RUTINA_DIA[fd.getDay()];
+    agendaZonaActiva = rutina ? rutina.zona : null;
+  }
+  agendaClientesTodos = todosLosClientes();
+  limpiarClienteAgenda();
+}
+
+function getLocalidadCliente(nombre) {
+  const mc = MAPA_CLIENTES.find(c => c.cliente === nombre);
+  return mc ? mc.localidad : '';
+}
+
+function normalizarBusqueda(s) {
+  return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+function resaltar(texto, q) {
+  if (!q) return texto;
+  return texto.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');
+}
+
+function filtrarClientesAgenda(valor) {
+  const q = normalizarBusqueda(valor);
+  const cont = document.getElementById('agenda-cliente-resultados');
+  const clearBtn = document.getElementById('agenda-cliente-clear');
+  clearBtn.classList.toggle('visible', !!valor);
+  if (valor && valor === agendaClienteSeleccionado) { cont.classList.remove('open'); return; }
+  if (agendaClienteSeleccionado && valor !== agendaClienteSeleccionado) agendaClienteSeleccionado = '';
+  const coincide = n => { if (!q) return true; if (normalizarBusqueda(n).includes(q)) return true; const loc=getLocalidadCliente(n); return loc&&normalizarBusqueda(loc).includes(q); };
+  const filtrados = agendaClientesTodos.filter(coincide);
+  const renderItem = n => { const loc=getLocalidadCliente(n); return `<div class="ac-search-item" onmousedown="event.preventDefault();seleccionarClienteAgenda('${n.replace(/'/g,"\\'")}')"><div class="ac-search-name">${resaltar(n,valor)}</div>${loc?`<div class="ac-search-loc">📍 ${resaltar(loc,valor)}</div>`:''}</div>`; };
+  if (!filtrados.length) { cont.innerHTML='<div class="ac-search-empty">Sin resultados</div>'; }
+  else if (!q && agendaZonaActiva) {
+    const deZona=filtrados.filter(n=>{const loc=getLocalidadCliente(n);return loc&&getZonaDeLocalidad(loc)===agendaZonaActiva;});
+    const otros=filtrados.filter(n=>!deZona.includes(n));
+    cont.innerHTML=(deZona.length?`<div class="ac-search-group">⭐ ${ZONAS[agendaZonaActiva].nombre}</div>${deZona.map(renderItem).join('')}`:'')+
+      (otros.length?`<div class="ac-search-group">Otros clientes</div>${otros.map(renderItem).join('')}`:'');
+  } else { cont.innerHTML=filtrados.map(renderItem).join(''); }
+  cont.insertAdjacentHTML('beforeend', itemClienteNuevo(valor, 'ag'));
+  cont.classList.add('open');
+}
+
+function seleccionarClienteAgenda(nombre) {
+  agendaClienteSeleccionado = nombre;
+  document.getElementById('agenda-cliente-buscar').value = nombre;
+  document.getElementById('agenda-cliente-clear').classList.add('visible');
+  cerrarResultadosAgenda();
+}
+
+function cerrarResultadosAgenda() {
+  const cont = document.getElementById('agenda-cliente-resultados');
+  if (cont) cont.classList.remove('open');
+}
+
+function limpiarClienteAgenda() {
+  agendaClienteSeleccionado = '';
+  const input = document.getElementById('agenda-cliente-buscar');
+  if (input) input.value = '';
+  const clearBtn = document.getElementById('agenda-cliente-clear');
+  if (clearBtn) clearBtn.classList.remove('visible');
+  cerrarResultadosAgenda();
+}
+
+function agregarContactoAgenda() {
+  const prod = document.getElementById('agenda-prod').value.trim();
+  const cliente = agendaClienteSeleccionado;
+  if (!cliente) { showToast('Elegí un cliente'); return; }
+  if (!agendaDiaActivo) { showToast('Seleccioná un día'); return; }
+  const agenda = getAgenda();
+  if (!agenda[agendaDiaActivo]) agenda[agendaDiaActivo] = [];
+  if (agenda[agendaDiaActivo].some(c => c.cliente === cliente)) { showToast('Ya está en este día'); return; }
+  agenda[agendaDiaActivo].push({ cliente, localidad: getLocalidadCliente(cliente), tipo: agendaTipoSel, producto: prod, done: false, agregado: Date.now() });
+  saveAgenda(agenda);
+  limpiarClienteAgenda();
+  document.getElementById('agenda-prod').value = '';
+  renderAgendaDias();
+  renderContactosDia();
+  showToast('✅ Agregado a la agenda');
+}
+
+function toggleDoneAgenda(fecha, idx) {
+  const agenda = getAgenda();
+  if (agenda[fecha] && agenda[fecha][idx] !== undefined) {
+    const item = agenda[fecha][idx];
+    item.done = !item.done;
+    // Una visita hecha queda registrada en Visitas
+    if (item.tipo === 'visita') {
+      const dia = fecha <= todayStr ? fecha : todayStr;
+      if (item.done && !item.visitaFecha) {
+        if (registrarVisitaCliente(item.cliente, dia, item.producto || '')) item.visitaFecha = dia;
+        showToast('🤝 Visita registrada');
+      } else if (!item.done && item.visitaFecha) {
+        borrarVisita(item.cliente, item.visitaFecha);
+        delete item.visitaFecha;
+      }
+    }
+    // Los WhatsApp y llamados hechos quedan en el historial de contactos
+    if (item.done && !item.contactoId && (item.tipo === 'whatsapp' || item.tipo === 'llamado')) {
+      const reg = registrarContacto(item.cliente, item.tipo === 'whatsapp' ? 'wa_env' : 'llamada', 'Seguimiento', item.producto || '', fecha <= todayStr ? fecha : todayStr);
+      item.contactoId = reg.id;
+    } else if (!item.done && item.contactoId) {
+      borrarContactoPorId(item.contactoId);
+      delete item.contactoId;
+    }
+    saveAgenda(agenda);
+    renderContactosDia();
+    renderAgendaDias();
+  }
+}
+
+function eliminarContactoAgenda(fecha, idx) {
+  const agenda = getAgenda();
+  if (agenda[fecha]) {
+    agenda[fecha].splice(idx, 1);
+    if (agenda[fecha].length === 0) delete agenda[fecha];
+    saveAgenda(agenda);
+    renderAgendaDias();
+    renderContactosDia();
+  }
+}
+
+function agendaTab(tab) {
+  ['semana','contactos','olvidados'].forEach(t => {
+    document.getElementById('atab-' + t).classList.toggle('active', tab === t);
+    document.getElementById('agenda-vista-' + t).style.display = tab === t ? '' : 'none';
+  });
+  if (tab === 'olvidados') renderOlvidados();
+  if (tab === 'contactos') initContactosTab();
+}
+
+function renderOlvidados() {
+  const el = document.getElementById('agenda-olvidados-list');
+  const porZona = { CHACO:[], CORRIENTES:[], FORMOSA:[], SIN_ZONA:[] };
+  MAPA_CLIENTES.forEach(mc => {
+    const ult = ultimaVisita(mc.cliente);
+    let diasAtras = null;
+    if (ult) { diasAtras = Math.floor((new Date(todayStr)-new Date(ult))/86400000); if (diasAtras<=30) return; }
+    const zona = getZonaDeLocalidad(mc.localidad) || 'SIN_ZONA';
+    porZona[zona].push({ nombre:mc.cliente, localidad:mc.localidad, diasAtras });
+  });
+  const total = Object.values(porZona).reduce((s,a)=>s+a.length,0);
+  if (total===0) { el.innerHTML='<div style="text-align:center;color:var(--muted);padding:20px;font-size:14px;">✅ Todos visitados recientemente.</div>'; return; }
+  const ordenar = arr => arr.sort((a,b) => { if (a.diasAtras===null&&b.diasAtras===null) return a.nombre.localeCompare(b.nombre); if (a.diasAtras===null) return -1; if (b.diasAtras===null) return 1; return b.diasAtras-a.diasAtras; });
+  const zonasDef = [{key:'CORRIENTES',label:'🟢 Corrientes'},{key:'CHACO',label:'🟠 Chaco'},{key:'FORMOSA',label:'🔵 Formosa'},{key:'SIN_ZONA',label:'⚫ Sin zona'}];
+  el.innerHTML = zonasDef.map(z => { const arr=ordenar(porZona[z.key]); if(!arr.length) return ''; return `<div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;margin:10px 0 6px;">${z.label}</div>${arr.map(r=>`<div class="olvidados-item"><div><div class="oi-nombre">${r.nombre}</div><div class="oi-loc">📍 ${r.localidad}</div></div><div class="oi-dias">${r.diasAtras===null?'Sin visitas':r.diasAtras+' días'}</div></div>`).join('')}`; }).join('');
+}
+
+
+// ===== CONTACTOS (registro de WhatsApp y llamadas) =====
+// Cada contacto queda guardado con fecha y hora, para poder mostrarle a
+// AGDP cuántas veces se contactó a cada cliente por semana y por mes.
+const CONTACTOS_KEY = 'agdpctes_contactos';
+const TELEFONOS_KEY = 'agdpctes_telefonos';
+const TIPOS_CONTACTO = {
+  wa_env:  { label: 'WhatsApp enviado',  ico: '💬' },
+  wa_rec:  { label: 'WhatsApp recibido', ico: '📥' },
+  llamada: { label: 'Llamada',           ico: '📞' },
+};
+const MOTIVOS_CONTACTO = ['Seguimiento', 'Presupuesto', 'Pedido', 'Cobranza', 'Consulta técnica', 'Otro'];
+
+function getContactos() {
+  try { return JSON.parse(localStorage.getItem(CONTACTOS_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveContactos(arr) {
+  try { localStorage.setItem(CONTACTOS_KEY, JSON.stringify(arr)); }
+  catch(e) { showToast('⚠️ Sin espacio para guardar contactos.'); }
+}
+function getTelefonos() {
+  try { return JSON.parse(localStorage.getItem(TELEFONOS_KEY) || '{}'); } catch(e) { return {}; }
+}
+function saveTelefonos(t) {
+  try { localStorage.setItem(TELEFONOS_KEY, JSON.stringify(t)); } catch(e) {}
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function fechaStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function horaActual() { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function escAttr(s) { return encodeURIComponent(s).replace(/'/g, '%27'); }
+
+function registrarContacto(cliente, tipo, motivo, nota, fecha) {
+  const arr = getContactos();
+  const reg = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    fecha: fecha || todayStr, hora: horaActual(),
+    cliente, tipo, motivo: motivo || '', nota: nota || '',
+  };
+  arr.push(reg);
+  saveContactos(arr);
+  refrescarVistasContacto();
+  return reg;
+}
+function borrarContactoPorId(id) {
+  saveContactos(getContactos().filter(c => c.id !== id));
+  refrescarVistasContacto();
+}
+function eliminarContacto(id) {
+  if (!confirm('¿Borrar este registro de contacto?')) return;
+  borrarContactoPorId(id);
+  showToast('Registro borrado');
+}
+
+// Número argentino → formato internacional que usa WhatsApp (549 + área + número)
+function normalizarTelefono(raw) {
+  let d = (raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('0')) d = d.slice(1);
+  if (d.startsWith('549')) d = d.slice(3);
+  else if (d.startsWith('54') && d.length >= 12) d = d.slice(2);
+  // Sacar el "15" de celulares escritos a la antigua (área + 15 + número)
+  if (d.length === 12) {
+    for (const i of [2, 3, 4]) {
+      if (d.substr(i, 2) === '15') { d = d.slice(0, i) + d.slice(i + 2); break; }
+    }
+  }
+  return d.length === 10 ? '549' + d : '';
+}
+function telefonoParaMostrar(t) {
+  if (!t) return '';
+  return t.startsWith('549') ? t.slice(3) : t;
+}
+function telefonoDeCliente(cliente, pedirSiFalta) {
+  const tels = getTelefonos();
+  if (tels[cliente]) return tels[cliente];
+  if (!pedirSiFalta) return '';
+  const raw = prompt(`Número de ${cliente}\nCon código de área, sin 0 ni 15. Ej: 362 4123456`);
+  if (!raw) return '';
+  const n = normalizarTelefono(raw);
+  if (!n) { showToast('⚠️ Revisá el número: código de área + número, 10 dígitos'); return ''; }
+  tels[cliente] = n;
+  saveTelefonos(tels);
+  return n;
+}
+function esCelular() { return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent); }
+
+function abrirWhatsApp(cliente, motivo, mensaje, fecha) {
+  const tel = telefonoDeCliente(cliente, true);
+  if (!tel) return null;
+  const reg = registrarContacto(cliente, 'wa_env', motivo || 'Seguimiento', mensaje || '', fecha);
+  const txt = mensaje ? encodeURIComponent(mensaje) : '';
+  showToast('💬 Contacto registrado');
+  setTimeout(() => {
+    if (esCelular()) {
+      window.location.href = 'whatsapp://send?phone=' + tel + (txt ? '&text=' + txt : '');
+    } else {
+      window.open('https://wa.me/' + tel + (txt ? '?text=' + txt : ''), '_blank');
+    }
+  }, 150);
+  return reg;
+}
+function llamarCliente(cliente, motivo, nota, fecha) {
+  const tel = telefonoDeCliente(cliente, true);
+  if (!tel) return null;
+  const reg = registrarContacto(cliente, 'llamada', motivo || 'Seguimiento', nota || '', fecha);
+  showToast('📞 Llamada registrada');
+  setTimeout(() => { window.location.href = 'tel:+' + tel; }, 150);
+  return reg;
+}
+function abrirWhatsAppEnc(c) { abrirWhatsApp(decodeURIComponent(c)); }
+function llamarClienteEnc(c) { llamarCliente(decodeURIComponent(c)); }
+
+function refrescarVistasContacto() {
+  const vista = document.getElementById('agenda-vista-contactos');
+  if (vista && vista.style.display !== 'none') renderContactosTab();
+  if (document.getElementById('page-visitas').classList.contains('active')) renderVisitas();
+}
+
+// Cantidad de contactos (WhatsApp + llamadas) de un cliente en un rango de fechas
+function contactosDeCliente(cliente, desde, hasta) {
+  return getContactos().filter(c => c.cliente === cliente && c.fecha >= desde && c.fecha <= hasta);
+}
+function rangoDeMes(key) {
+  if (key === 'all') return { desde: '0000-00-00', hasta: '9999-99-99' };
+  const [y, m] = key.split('-').map(Number);
+  return { desde: key + '-01', hasta: key + '-' + pad2(new Date(y, m, 0).getDate()) };
+}
+
+// ── Formulario "Registrar contacto" ──
+let ctCliente = '';
+let ctTipoSel = 'wa_env';
+let ctMotivoSel = 'Seguimiento';
+
+function ctTodosLosClientes() {
+  return todosLosClientes();
+}
+function ctFiltrar(valor) {
+  const cont = document.getElementById('ct-resultados');
+  document.getElementById('ct-clear').classList.toggle('visible', !!valor);
+  if (valor && valor === ctCliente) { cont.classList.remove('open'); return; }
+  if (ctCliente && valor !== ctCliente) { ctCliente = ''; document.getElementById('ct-tel-row').style.display = 'none'; }
+  const q = normalizarBusqueda(valor);
+  const lista = ctTodosLosClientes().filter(n => {
+    if (!q) return true;
+    if (normalizarBusqueda(n).includes(q)) return true;
+    const loc = getLocalidadCliente(n);
+    return loc && normalizarBusqueda(loc).includes(q);
+  }).slice(0, 40);
+  cont.innerHTML = (lista.length
+    ? lista.map(n => {
+        const loc = getLocalidadCliente(n);
+        return `<div class="ac-search-item" onmousedown="event.preventDefault();ctSeleccionar('${escAttr(n)}')">
+          <div class="ac-search-name">${resaltar(n, valor)}</div>${loc ? `<div class="ac-search-loc">📍 ${resaltar(loc, valor)}</div>` : ''}</div>`;
+      }).join('')
+    : '<div class="ac-search-empty">Sin resultados</div>') + itemClienteNuevo(valor, 'ct');
+  cont.classList.add('open');
+}
+function ctSeleccionar(enc) {
+  ctCliente = decodeURIComponent(enc);
+  document.getElementById('ct-buscar').value = ctCliente;
+  document.getElementById('ct-clear').classList.add('visible');
+  document.getElementById('ct-tel').value = telefonoParaMostrar(getTelefonos()[ctCliente] || '');
+  document.getElementById('ct-tel-row').style.display = '';
+  ctCerrar();
+}
+function ctCerrar() { const c = document.getElementById('ct-resultados'); if (c) c.classList.remove('open'); }
+function ctLimpiar() {
+  ctCliente = '';
+  document.getElementById('ct-buscar').value = '';
+  document.getElementById('ct-clear').classList.remove('visible');
+  document.getElementById('ct-tel-row').style.display = 'none';
+  ctCerrar();
+}
+function ctGuardarTel() {
+  if (!ctCliente) return;
+  const raw = document.getElementById('ct-tel').value;
+  const tels = getTelefonos();
+  if (!raw.trim()) { delete tels[ctCliente]; saveTelefonos(tels); return; }
+  const n = normalizarTelefono(raw);
+  if (!n) { showToast('⚠️ Revisá el número: código de área + número, 10 dígitos'); return; }
+  tels[ctCliente] = n;
+  saveTelefonos(tels);
+  showToast('📱 Número guardado');
+}
+function ctTipo(tipo) {
+  ctTipoSel = tipo;
+  const clases = { wa_env: 'sel-whatsapp', wa_rec: 'sel-recibido', llamada: 'sel-llamado' };
+  Object.keys(clases).forEach(t => {
+    document.getElementById('ctt-' + t).className = 'tipo-btn' + (t === tipo ? ' ' + clases[t] : '');
+  });
+  const btn = document.getElementById('ct-accion');
+  if (tipo === 'wa_env') { btn.style.display = ''; btn.className = 'accion-btn wa'; btn.textContent = '💬 Abrir WhatsApp y registrar'; }
+  else if (tipo === 'llamada') { btn.style.display = ''; btn.className = 'accion-btn tel'; btn.textContent = '📞 Llamar y registrar'; }
+  else { btn.style.display = 'none'; }
+  document.querySelector('#agenda-vista-contactos .link-btn').textContent = tipo === 'wa_rec' ? '✓ Registrar mensaje recibido' : 'Solo registrar, sin abrir';
+}
+function ctRenderMotivos() {
+  document.getElementById('ct-motivos').innerHTML = MOTIVOS_CONTACTO.map(m =>
+    `<button class="ct-chip ${m === ctMotivoSel ? 'sel' : ''}" onclick="ctMotivo('${m}')">${m}</button>`).join('');
+}
+function ctMotivo(m) { ctMotivoSel = m; ctRenderMotivos(); }
+function ctLeerForm() {
+  if (!ctCliente) { showToast('Elegí un cliente'); return null; }
+  if (document.getElementById('ct-tel').value.trim()) ctGuardarTel();
+  return {
+    fecha: document.getElementById('ct-fecha').value || todayStr,
+    nota: document.getElementById('ct-nota').value.trim(),
+  };
+}
+function ctResetForm() {
+  document.getElementById('ct-nota').value = '';
+  document.getElementById('ct-fecha').value = todayStr;
+  ctLimpiar();
+}
+function ctAccion() {
+  const f = ctLeerForm(); if (!f) return;
+  const reg = ctTipoSel === 'llamada'
+    ? llamarCliente(ctCliente, ctMotivoSel, f.nota, f.fecha)
+    : abrirWhatsApp(ctCliente, ctMotivoSel, f.nota, f.fecha);
+  if (reg) ctResetForm();
+}
+function ctRegistrar() {
+  const f = ctLeerForm(); if (!f) return;
+  registrarContacto(ctCliente, ctTipoSel, ctMotivoSel, f.nota, f.fecha);
+  showToast('✅ ' + TIPOS_CONTACTO[ctTipoSel].label + ' registrado');
+  ctResetForm();
+}
+
+// ── Reporte semanal / mensual ──
+let ctPer = 'semana';
+let ctRef = new Date();
+const NOMBRES_MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function ctRango() {
+  if (ctPer === 'mes') {
+    const key = ctRef.getFullYear() + '-' + pad2(ctRef.getMonth() + 1);
+    return { ...rangoDeMes(key), label: NOMBRES_MES[ctRef.getMonth()] + ' ' + ctRef.getFullYear(), archivo: key };
+  }
+  const dow = ctRef.getDay();
+  const lunes = new Date(ctRef); lunes.setDate(ctRef.getDate() - (dow === 0 ? 6 : dow - 1));
+  const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6);
+  const f = d => pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1);
+  return { desde: fechaStr(lunes), hasta: fechaStr(domingo), label: 'Semana del ' + f(lunes) + ' al ' + f(domingo), archivo: 'semana_' + fechaStr(lunes) };
+}
+function ctPeriodo(p) {
+  ctPer = p;
+  document.getElementById('ctp-semana').classList.toggle('on', p === 'semana');
+  document.getElementById('ctp-mes').classList.toggle('on', p === 'mes');
+  renderContactosReporte();
+}
+function ctMover(n) {
+  if (ctPer === 'mes') ctRef = new Date(ctRef.getFullYear(), ctRef.getMonth() + n, 1);
+  else { ctRef = new Date(ctRef); ctRef.setDate(ctRef.getDate() + 7 * n); }
+  renderContactosReporte();
+}
+function ctDatosPeriodo() {
+  const r = ctRango();
+  const incl = document.getElementById('ct-incl-visitas').checked;
+  const porCliente = {};
+  const fila = n => porCliente[n] || (porCliente[n] = { cliente: n, wa_env: 0, wa_rec: 0, llamada: 0, visita: 0 });
+  const detalle = [];
+  getContactos().forEach(c => {
+    if (c.fecha < r.desde || c.fecha > r.hasta) return;
+    fila(c.cliente)[c.tipo]++;
+    detalle.push({ fecha: c.fecha, hora: c.hora, cliente: c.cliente, tipo: TIPOS_CONTACTO[c.tipo] ? TIPOS_CONTACTO[c.tipo].label : c.tipo, motivo: c.motivo, nota: c.nota, id: c.id });
+  });
+  if (incl) {
+    const vis = getVisitas();
+    Object.entries(vis).forEach(([cliente, fechas]) => fechas.forEach(f => {
+      if (f < r.desde || f > r.hasta) return;
+      fila(cliente).visita++;
+      detalle.push({ fecha: f, hora: '', cliente, tipo: 'Visita', motivo: '', nota: '' });
+    }));
+  }
+  const filas = Object.values(porCliente).map(x => ({ ...x, wa: x.wa_env + x.wa_rec, total: x.wa_env + x.wa_rec + x.llamada + x.visita }))
+    .sort((a, b) => b.total - a.total || a.cliente.localeCompare(b.cliente));
+  detalle.sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  return { r, incl, filas, detalle };
+}
+function renderContactosReporte() {
+  const { r, incl, filas } = ctDatosPeriodo();
+  document.getElementById('ct-periodo-lbl').textContent = r.label;
+  const sum = k => filas.reduce((s, f) => s + f[k], 0);
+  document.getElementById('ct-nums').innerHTML = [
+    [filas.length, 'Clientes'], [sum('wa'), 'WhatsApp'], [sum('llamada'), 'Llamadas'], [incl ? sum('visita') : '–', 'Visitas'],
+  ].map(([v, l]) => `<div class="num-box"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  const tabla = document.getElementById('ct-tabla');
+  if (!filas.length) {
+    tabla.innerHTML = '<tbody><tr><td class="tabla-vacia" colspan="5">Sin contactos en este período.</td></tr></tbody>';
+    return;
+  }
+  const celda = v => `<td class="${v ? '' : 'cero'}">${v}</td>`;
+  tabla.innerHTML = `<thead><tr><th>Cliente</th><th>💬</th><th>📞</th>${incl ? '<th>🤝</th>' : ''}<th>Total</th></tr></thead>
+    <tbody>${filas.map(f => `<tr data-cliente="${escAttr(f.cliente)}"><td>${f.cliente}<span class="sub">${getLocalidadCliente(f.cliente) || ''}</span></td>
+      ${celda(f.wa)}${celda(f.llamada)}${incl ? celda(f.visita) : ''}<td class="tot">${f.total}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td><td>${sum('wa')}</td><td>${sum('llamada')}</td>${incl ? `<td>${sum('visita')}</td>` : ''}<td>${sum('total')}</td></tr></tfoot>`;
+  tabla.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => ctDetalleCliente(decodeURIComponent(tr.dataset.cliente)));
+}
+function ctDetalleCliente(cliente) {
+  const { r, detalle } = ctDatosPeriodo();
+  const items = detalle.filter(d => d.cliente === cliente).reverse();
+  const tel = telefonoParaMostrar(getTelefonos()[cliente] || '');
+  const ico = t => t === 'Visita' ? '🤝' : t.includes('recibido') ? '📥' : t.includes('WhatsApp') ? '💬' : '📞';
+  document.getElementById('modal-content').innerHTML = `
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">${cliente}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">${r.label}${tel ? ' · 📱 ' + tel : ''}</div>
+    ${items.map(d => `<div class="ct-log-item"><div class="ico">${ico(d.tipo)}</div>
+      <div class="txt"><b>${d.tipo}${d.motivo ? ' · ' + d.motivo : ''}</b>${d.nota ? `<div class="meta">${d.nota}</div>` : ''}</div>
+      <div class="meta">${fmtDate(d.fecha)}${d.hora ? ' ' + d.hora : ''}</div></div>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="accion-btn wa" style="margin:0;" onclick="closeModal();abrirWhatsAppEnc('${escAttr(cliente)}')">💬 WhatsApp</button>
+      <button class="accion-btn tel" style="margin:0;" onclick="closeModal();llamarClienteEnc('${escAttr(cliente)}')">📞 Llamar</button>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function renderContactosLog() {
+  const arr = getContactos().slice().sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora)).slice(0, 20);
+  const el = document.getElementById('ct-log');
+  if (!arr.length) {
+    el.innerHTML = '<div class="tabla-vacia">Todavía no hay contactos registrados. Elegí un cliente arriba y tocá el botón verde.</div>';
+    return;
+  }
+  el.innerHTML = arr.map(c => {
+    const t = TIPOS_CONTACTO[c.tipo] || { ico: '•', label: c.tipo };
+    return `<div class="ct-log-item"><div class="ico">${t.ico}</div>
+      <div class="txt"><b>${c.cliente}</b><span class="meta">${t.label}${c.motivo ? ' · ' + c.motivo : ''}${c.nota ? ' · ' + c.nota : ''}</span></div>
+      <div class="meta" style="text-align:right;">${fmtDate(c.fecha).slice(0, 5)}<br>${c.hora}</div>
+      <button class="ac-del" onclick="eliminarContacto('${c.id}')" aria-label="Borrar">×</button></div>`;
+  }).join('');
+}
+function renderContactosTab() {
+  renderContactosReporte();
+  renderContactosLog();
+}
+function initContactosTab() {
+  if (!document.getElementById('ct-fecha').value) document.getElementById('ct-fecha').value = todayStr;
+  document.getElementById('ct-fecha').max = todayStr;
+  ctRenderMotivos();
+  ctTipo(ctTipoSel);
+  renderContactosTab();
+}
+
+function exportContactosPeriodoCSV() {
+  const { r, incl, filas, detalle } = ctDatosPeriodo();
+  if (!filas.length) { showToast('No hay contactos en este período'); return; }
+  const zonaNombre = loc => { const z = getZonaDeLocalidad(loc); return z ? ZONAS[z].nombre : ''; };
+  const rows = [
+    ['Reporte de contactos a clientes'], ['Período', csvField(r.label)], [],
+    ['Cliente', 'Localidad', 'Zona', 'WhatsApp enviados', 'WhatsApp recibidos', 'Llamadas'].concat(incl ? ['Visitas'] : []).concat(['Total']),
+  ];
+  filas.forEach(f => {
+    const loc = getLocalidadCliente(f.cliente) || '';
+    rows.push([csvField(f.cliente), csvField(loc), csvField(zonaNombre(loc)), f.wa_env, f.wa_rec, f.llamada].concat(incl ? [f.visita] : []).concat([f.total]));
+  });
+  rows.push([], ['Detalle'], ['Fecha', 'Hora', 'Cliente', 'Tipo', 'Motivo', 'Nota']);
+  detalle.forEach(d => rows.push([fmtDate(d.fecha), d.hora, csvField(d.cliente), csvField(d.tipo), csvField(d.motivo), csvField(d.nota)]));
+  downloadCSV(rows, 'contactos_' + r.archivo + '.csv');
+}
+function exportContactosCSV() {
+  const arr = getContactos().slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  if (!arr.length) { showToast('Todavía no hay contactos registrados'); return; }
+  const rows = [['Fecha', 'Hora', 'Cliente', 'Localidad', 'Tipo', 'Motivo', 'Nota']];
+  arr.forEach(c => rows.push([fmtDate(c.fecha), c.hora, csvField(c.cliente), csvField(getLocalidadCliente(c.cliente) || ''),
+    csvField(TIPOS_CONTACTO[c.tipo] ? TIPOS_CONTACTO[c.tipo].label : c.tipo), csvField(c.motivo), csvField(c.nota)]));
+  downloadCSV(rows, 'historial_contactos.csv');
+}
+
+// Botones 💬 / 📞 en los contactos de la agenda: abren el chat o la
+// llamada, lo registran y lo marcan como hecho.
+function agendaContactar(fecha, idx) {
+  const agenda = getAgenda();
+  const item = agenda[fecha] && agenda[fecha][idx];
+  if (!item) return;
+  const reg = item.tipo === 'whatsapp'
+    ? abrirWhatsApp(item.cliente, 'Seguimiento', item.producto || '')
+    : llamarCliente(item.cliente, 'Seguimiento', item.producto || '');
+  if (!reg) return;
+  item.done = true;
+  item.contactoId = reg.id;
+  saveAgenda(agenda);
+  renderAgendaDias();
+  renderContactosDia();
+}
+
+// ===== COPIA DE SEGURIDAD =====
+function descargarBackup() {
+  const datos = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k !== 'pwa_banner_dismissed') datos[k] = localStorage.getItem(k);
+  }
+  const json = JSON.stringify({ app: 'agdp-ctes', fecha: new Date().toISOString(), datos }, null, 1);
+  compartirOdescargarArchivo(json, 'agdpctes_backup_' + todayStr + '.json', 'application/json');
+}
+function restaurarBackup(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      if (!obj || !obj.datos || (obj.app && obj.app !== 'agdp-ctes')) throw new Error('formato');
+      const n = Object.keys(obj.datos).length;
+      if (!confirm(`Esta copia es del ${fmtDate((obj.fecha || '').slice(0, 10))} y tiene ${n} grupos de datos.\nReemplaza lo que hay ahora en la app. ¿Seguir?`)) return;
+      // Una copia vieja tiene que volver a pasar sus visitas de Registrar
+      localStorage.removeItem(VIS_MIGRADO_KEY);
+      Object.entries(obj.datos).forEach(([k, v]) => localStorage.setItem(k, v));
+      showToast('✅ Copia restaurada');
+      setTimeout(() => location.reload(), 800);
+    } catch (e) {
+      showToast('⚠️ El archivo no es una copia de AGDP-CTES');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ===== PRESUPUESTOS (seguimiento) =====
+const PRESUP_KEY = 'agdpctes_presupuestos';
+const PR_ESTADOS = { enviado: 'Enviado', conversacion: 'En conversación', ganado: 'Ganado', perdido: 'Perdido' };
+const PR_MOTIVOS = ['Precio', 'Plazo de pago', 'Sin stock', 'Compró a otro', 'Sin respuesta', 'Otro'];
+const PR_VIAS = {
+  wa_env:  { label: 'WhatsApp enviado',  ico: '💬' },
+  wa_rec:  { label: 'WhatsApp recibido', ico: '📥' },
+  llamada: { label: 'Llamada',           ico: '📞' },
+  visita:  { label: 'Visita',            ico: '🤝' },
+};
+let prFiltro = 'abiertos';
+let prZonaSel = 'all';
+let prEditando = null;   // id del presupuesto en edición
+let prFormZona = '';
+let prFormMoneda = 'ARS';
+let prProxAuto = true;   // el próximo contacto sigue a la fecha de envío mientras no se toque
+
+function getPresupuestos() {
+  try { return JSON.parse(localStorage.getItem(PRESUP_KEY) || '[]'); } catch(e) { return []; }
+}
+function savePresupuestos(arr) {
+  try { localStorage.setItem(PRESUP_KEY, JSON.stringify(arr)); return true; }
+  catch(e) { showToast('⚠️ Sin espacio para guardar el presupuesto.'); return false; }
+}
+function prEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+// La fecha de hoy se calcula cada vez: la app puede quedar abierta de un día para otro
+function prHoy() { return fechaStr(new Date()); }
+function prSumarDias(fecha, n) {
+  const [y, m, d] = fecha.split('-').map(Number);
+  return fechaStr(new Date(y, m - 1, d + n));
+}
+function prDiasEntre(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
+function prCorta(f) { return fmtDate(f).slice(0, 5); }
+function prNuevoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function prAbierto(p) { return p.estado === 'enviado' || p.estado === 'conversacion'; }
+function prParseMonto(raw) {
+  let s = (raw || '').replace(/[^\d.,]/g, '');
+  if (!s) return null;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+}
+function prPlata(n, moneda) {
+  return (moneda === 'USD' ? 'US$ ' : '$ ') + n.toLocaleString('es-AR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+}
+
+// Semáforo: rojo = atrasado o vencido · amarillo = hoy, vence en 3 días o sin fecha · verde = al día
+function prSemaforo(p) {
+  if (p.estado === 'ganado') return { color: 'ganado', orden: 3, texto: '✅ Ganado el ' + fmtDate(p.fechaCierre) };
+  if (p.estado === 'perdido') return { color: 'gris', orden: 3, texto: '✕ Perdido: ' + (p.motivoPerdida || 'sin motivo') };
+  const hoy = prHoy();
+  const dp = p.prox ? prDiasEntre(hoy, p.prox) : null;
+  const dv = p.vence ? prDiasEntre(hoy, p.vence) : null;
+  const rojos = [], amarillos = [];
+  if (dv !== null && dv < 0) rojos.push('Venció el ' + prCorta(p.vence));
+  if (dp !== null && dp < 0) rojos.push(`Contacto atrasado ${-dp} día${dp === -1 ? '' : 's'}`);
+  if (dp === 0) amarillos.push('Contactar hoy');
+  if (dp === null) amarillos.push('Sin próximo contacto');
+  if (dv !== null && dv >= 0 && dv <= 3) amarillos.push(dv === 0 ? 'Vence hoy' : dv === 1 ? 'Vence mañana' : `Vence en ${dv} días`);
+  if (rojos.length) return { color: 'rojo', orden: 0, texto: '🔴 ' + rojos.concat(amarillos).join(' · ') };
+  if (amarillos.length) return { color: 'amarillo', orden: 1, texto: '🟡 ' + amarillos.join(' · ') };
+  return { color: 'verde', orden: 2, texto: '🟢 Próximo contacto: ' + prCorta(p.prox) };
+}
+
+function prUrgentes() {
+  const hoy = prHoy();
+  return getPresupuestos().filter(p => prAbierto(p) && (!p.prox || p.prox <= hoy || (p.vence && p.vence < hoy))).length;
+}
+function prActualizarBadge() {
+  const b = document.getElementById('pr-badge');
+  const n = prUrgentes();
+  b.textContent = n;
+  b.classList.toggle('visible', n > 0);
+}
+
+// ── Formulario ──
+function prZonaChips(id, sel, fn, conTodas) {
+  const ops = (conTodas ? [['all', 'Todas']] : []).concat([['CORRIENTES', 'Corrientes'], ['CHACO', 'Chaco'], ['FORMOSA', 'Formosa']]);
+  document.getElementById(id).innerHTML = ops.map(([z, l]) =>
+    `<button type="button" class="zona-chip ${z === sel ? 'on' : ''}" onclick="${fn}('${z}')">${l}</button>`).join('');
+}
+function prElegirZona(z) { prFormZona = prFormZona === z ? '' : z; prZonaChips('pr-form-zonas', prFormZona, 'prElegirZona'); }
+function prMoneda(m) {
+  prFormMoneda = m;
+  ['ARS', 'USD'].forEach(x => document.getElementById('pr-mon-' + x).classList.toggle('on', x === m));
+}
+function prClientes() {
+  const nombres = new Set(ctTodosLosClientes());
+  getPresupuestos().forEach(p => nombres.add(p.cliente));
+  return [...nombres].sort();
+}
+function prAutocompletarCliente(nombre) {
+  const loc = getLocalidadCliente(nombre);
+  const previo = getPresupuestos().find(p => p.cliente === nombre);
+  prFormZona = getZonaDeLocalidad(loc) || (previo && previo.zona) || '';
+  prZonaChips('pr-form-zonas', prFormZona, 'prElegirZona');
+  document.getElementById('pr-tel').value = telefonoParaMostrar(getTelefonos()[nombre] || '');
+}
+let prClienteElegido = '';
+function prFiltrar(valor) {
+  const cont = document.getElementById('pr-resultados');
+  if (prClienteElegido && valor !== prClienteElegido) {
+    prClienteElegido = ''; prFormZona = ''; document.getElementById('pr-tel').value = '';
+    prZonaChips('pr-form-zonas', '', 'prElegirZona');
+  }
+  if (valor && valor === prClienteElegido) { cont.classList.remove('open'); return; }
+  const q = normalizarBusqueda(valor);
+  const lista = prClientes().filter(n => !q || normalizarBusqueda(n).includes(q) || normalizarBusqueda(getLocalidadCliente(n)).includes(q)).slice(0, 40);
+  cont.innerHTML = lista.map(n => {
+    const loc = getLocalidadCliente(n);
+    return `<div class="ac-search-item" onmousedown="event.preventDefault();prSeleccionar('${escAttr(n)}')">
+      <div class="ac-search-name">${prEsc(n)}</div>${loc ? `<div class="ac-search-loc">📍 ${prEsc(loc)}</div>` : ''}</div>`;
+  }).join('') + itemClienteNuevo(valor, 'pr');
+  cont.classList.toggle('open', cont.innerHTML !== '');
+}
+function prSeleccionar(enc) {
+  prClienteElegido = decodeURIComponent(enc);
+  document.getElementById('pr-cliente').value = prClienteElegido;
+  prAutocompletarCliente(prClienteElegido);
+  pdfClienteElegido();
+  prCerrar();
+}
+function prCerrar() { document.getElementById('pr-resultados').classList.remove('open'); }
+
+function prAbrirForm(p) {
+  pdfLimpiar();
+  prEditando = p ? p.id : null;
+  prClienteElegido = p ? p.cliente : '';
+  prProxAuto = !p;
+  const val = (id, v) => { document.getElementById(id).value = v; };
+  val('pr-cliente', p ? p.cliente : '');
+  val('pr-detalle', p ? p.detalle : '');
+  val('pr-monto', p && p.monto != null ? p.monto.toLocaleString('es-AR', { maximumFractionDigits: 2 }) : '');
+  val('pr-envio', p ? p.fechaEnvio : prHoy());
+  val('pr-vence', p ? p.vence : '');
+  val('pr-prox', p ? p.prox : prSumarDias(prHoy(), 2));
+  val('pr-tel', p ? telefonoParaMostrar(getTelefonos()[p.cliente] || '') : '');
+  prFormZona = p ? p.zona : '';
+  prZonaChips('pr-form-zonas', prFormZona, 'prElegirZona');
+  prMoneda(p ? p.moneda : 'ARS');
+  document.getElementById('pr-form-titulo').textContent = p ? '✏️ Editar presupuesto' : '➕ Nuevo presupuesto';
+  document.getElementById('pr-guardar').textContent = p ? '💾 Guardar cambios' : '💾 Guardar presupuesto';
+  document.getElementById('pr-form').style.display = '';
+  document.getElementById('pr-nuevo-btn').style.display = 'none';
+  document.getElementById('pr-form').scrollIntoView({ block: 'center' });
+}
+function prNuevo() { prAbrirForm(null); }
+function prCerrarForm() {
+  pdfLimpiar();
+  prEditando = null;
+  document.getElementById('pr-form').style.display = 'none';
+  document.getElementById('pr-nuevo-btn').style.display = '';
+}
+function prCambioEnvio() {
+  const f = document.getElementById('pr-envio').value;
+  if (prProxAuto && f) document.getElementById('pr-prox').value = prSumarDias(f, 2);
+}
+function prGuardar() {
+  const v = id => document.getElementById(id).value.trim();
+  let cliente = v('pr-cliente');
+  if (!cliente) { showToast('Ingresá el cliente'); return; }
+  // Si lo escribieron a mano y ya existe, se usa el nombre de la lista
+  const existente = prClientes().find(n => normalizarBusqueda(n) === normalizarBusqueda(cliente));
+  if (existente) cliente = existente;
+  const detalle = v('pr-detalle');
+  if (!detalle) { showToast('Anotá qué presupuestaste'); return; }
+  const monto = prParseMonto(v('pr-monto'));
+  if (Number.isNaN(monto)) { showToast('Revisá el monto'); return; }
+  const fechaEnvio = v('pr-envio') || prHoy();
+  const vence = v('pr-vence');
+  if (vence && vence < fechaEnvio) { showToast('El vencimiento es anterior al envío'); return; }
+
+  const arr = getPresupuestos();
+  const previo = prEditando ? arr.find(p => p.id === prEditando) : null;
+  const prox = v('pr-prox');
+  if ((!previo || prAbierto(previo)) && !prox) { showToast('Poné la fecha del próximo contacto'); return; }
+
+  const telRaw = v('pr-tel');
+  if (telRaw) {
+    const tel = normalizarTelefono(telRaw);
+    if (!tel) { showToast('⚠️ Revisá el número: código de área + número, 10 dígitos'); return; }
+    const tels = getTelefonos(); tels[cliente] = tel; saveTelefonos(tels);
+  }
+  const zona = prFormZona || getZonaDeLocalidad(getLocalidadCliente(cliente)) || '';
+  const datos = { cliente, zona, detalle, moneda: prFormMoneda, monto, fechaEnvio, vence, prox };
+  if (prPdf) {
+    datos.numero = prPdf.numero;
+    datos.codCliente = prPdf.codigo;
+    if (prPdf.codigo) {
+      const codigos = getCodigosCliente();
+      codigos[prPdf.codigo] = { cliente, clave: pdfClave(prPdf.nombre) };
+      localStorage.setItem(PR_CODIGOS_KEY, JSON.stringify(codigos));
+    }
+  }
+  if (previo) Object.assign(previo, datos);
+  else arr.push({ id: prNuevoId(), ...datos, estado: 'enviado', motivoPerdida: '', notaCierre: '', fechaCierre: '', contactos: [], creado: new Date().toISOString() });
+  if (!savePresupuestos(arr)) return;
+  prCerrarForm();
+  if (!previo) { prFiltro = 'abiertos'; prZonaSel = 'all'; }
+  renderPresupuestos();
+  showToast(previo ? '✅ Cambios guardados' : '✅ Presupuesto guardado');
+}
+
+// ── Lista y resumen ──
+function prSetFiltro(f) { prFiltro = f; renderPresupuestos(); }
+function prSetZona(z) { prZonaSel = z; renderPresupuestos(); }
+function prCalendarUrl(p) {
+  const dia = (p.prox && p.prox >= prHoy()) ? p.prox : prHoy();
+  const d = dia.replace(/-/g, '');
+  const tel = telefonoParaMostrar(getTelefonos()[p.cliente] || '');
+  const detalles = [p.detalle, p.monto != null ? 'Monto: ' + prPlata(p.monto, p.moneda) : '',
+    'Enviado: ' + fmtDate(p.fechaEnvio), p.vence ? 'Vence: ' + fmtDate(p.vence) : '', tel ? 'Tel: ' + tel : ''].filter(Boolean).join('\n');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent('Presupuesto: contactar a ' + p.cliente)
+    + '&dates=' + d + 'T090000/' + d + 'T093000'
+    + '&ctz=America/Argentina/Buenos_Aires'
+    + '&details=' + encodeURIComponent(detalles);
+}
+function prTarjeta(p) {
+  const s = prSemaforo(p);
+  const loc = getLocalidadCliente(p.cliente);
+  const lugar = [loc, p.zona && ZONAS[p.zona] ? ZONAS[p.zona].nombre : ''].filter(Boolean).join(' · ');
+  const abierto = prAbierto(p);
+  const hist = (p.contactos || []).slice().reverse().map(c => {
+    const via = PR_VIAS[c.via] || { ico: '•', label: c.via };
+    return `<div class="pr-hist">${via.ico} <b>${via.label}</b> · ${fmtDate(c.fecha)} ${c.hora || ''}${c.nota ? '<br>' + prEsc(c.nota) : ''}</div>`;
+  }).join('');
+  return `<div class="pr-card ${s.color}">
+    <div class="pr-head"><div class="pr-cliente">${prEsc(p.cliente)}</div>${p.monto != null ? `<div class="pr-monto">${prPlata(p.monto, p.moneda)}</div>` : ''}</div>
+    ${lugar ? `<div class="pr-sub">📍 ${prEsc(lugar)}</div>` : ''}
+    <div class="pr-sub">Enviado ${prCorta(p.fechaEnvio)}${p.vence ? ' · Vence ' + prCorta(p.vence) : ''} · <b>${PR_ESTADOS[p.estado]}</b></div>
+    <div class="pr-detalle" onclick="this.classList.toggle('abierto')">${prEsc(p.detalle)}</div>
+    <div class="pr-alerta ${s.color}">${prEsc(s.texto)}</div>
+    ${p.notaCierre ? `<div class="pr-sub">${prEsc(p.notaCierre)}</div>` : ''}
+    ${abierto ? `<div class="pr-btns">
+      <button class="wa" onclick="prWhatsApp('${p.id}')">💬<br>WhatsApp</button>
+      <button class="tel" onclick="prLlamar('${p.id}')">📞<br>Llamar</button>
+      <button onclick="prModalContacto('${p.id}')">📝<br>Anotar</button>
+      <a href="${prCalendarUrl(p)}" target="_blank" rel="noopener">📅<br>Calendario</a>
+      <button class="ok" onclick="prModalCierre('${p.id}','ganado')">✅<br>Ganado</button>
+      <button class="no" onclick="prModalCierre('${p.id}','perdido')">✕<br>Perdido</button>
+      <button onclick="prEditar('${p.id}')">✏️<br>Editar</button>
+      <button onclick="prEliminar('${p.id}')">🗑<br>Borrar</button>
+    </div>` : `<div class="pr-btns">
+      <button onclick="prReabrir('${p.id}')">↩️<br>Reabrir</button>
+      <button onclick="prEditar('${p.id}')">✏️<br>Editar</button>
+      <button onclick="prEliminar('${p.id}')">🗑<br>Borrar</button>
+    </div>`}
+    ${hist ? `<details><summary>Contactos hechos (${p.contactos.length})</summary>${hist}</details>` : ''}
+  </div>`;
+}
+function renderPresupuestos() {
+  const todos = getPresupuestos();
+  const enZona = todos.filter(p => prZonaSel === 'all' || p.zona === prZonaSel);
+  const abiertos = enZona.filter(prAbierto);
+  const ganados = enZona.filter(p => p.estado === 'ganado');
+  const perdidos = enZona.filter(p => p.estado === 'perdido');
+  const suma = m => abiertos.reduce((s, p) => s + (p.moneda === m && p.monto != null ? p.monto : 0), 0);
+  const cerrados = ganados.length + perdidos.length;
+  const urgentes = abiertos.filter(p => prSemaforo(p).orden < 2).length;
+  document.getElementById('pr-nums').innerHTML = [
+    [urgentes, 'Para atender'],
+    [cerrados ? Math.round(ganados.length / cerrados * 100) + '%' : '–', 'Ganados (de los cerrados)'],
+    [prPlata(suma('ARS'), 'ARS'), 'Abierto en pesos'],
+    [prPlata(suma('USD'), 'USD'), 'Abierto en dólares'],
+  ].map(([v, l]) => `<div class="num-box"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  document.getElementById('pr-filtros').innerHTML = [['abiertos', 'Abiertos', abiertos], ['ganado', 'Ganados', ganados], ['perdido', 'Perdidos', perdidos]]
+    .map(([k, l, a]) => `<button class="${prFiltro === k ? 'on' : ''}" onclick="prSetFiltro('${k}')">${l} (${a.length})</button>`).join('');
+  prZonaChips('pr-zonas', prZonaSel, 'prSetZona', true);
+
+  let lista = prFiltro === 'abiertos' ? abiertos : prFiltro === 'ganado' ? ganados : perdidos;
+  lista = lista.slice().sort((a, b) => prFiltro === 'abiertos'
+    ? prSemaforo(a).orden - prSemaforo(b).orden || (a.prox || '').localeCompare(b.prox || '') || (b.monto || 0) - (a.monto || 0)
+    : (b.fechaCierre || '').localeCompare(a.fechaCierre || ''));
+  document.getElementById('pr-lista').innerHTML = lista.length
+    ? lista.map(prTarjeta).join('')
+    : `<div class="empty-state" style="padding:24px;"><div class="ico">📄</div><div>No hay presupuestos ${prFiltro === 'abiertos' ? 'abiertos' : prFiltro + 's'}${prZonaSel === 'all' ? '' : ' en esta zona'}.</div></div>`;
+  prActualizarBadge();
+}
+
+// ── Acciones ──
+function prBuscar(id) { return getPresupuestos().find(p => p.id === id); }
+function prCambiar(id, fn) {
+  const arr = getPresupuestos();
+  const p = arr.find(x => x.id === id);
+  if (!p) return false;
+  fn(p);
+  const ok = savePresupuestos(arr);
+  renderPresupuestos();
+  return ok;
+}
+function prEditar(id) { const p = prBuscar(id); if (p) prAbrirForm(p); }
+function prEliminar(id) {
+  const p = prBuscar(id);
+  if (!p || !confirm(`¿Borrar el presupuesto de ${p.cliente}?\nSi no se concretó, conviene marcarlo como Perdido.`)) return;
+  savePresupuestos(getPresupuestos().filter(x => x.id !== id));
+  if (prEditando === id) prCerrarForm();
+  renderPresupuestos();
+  showToast('Presupuesto borrado');
+}
+function prMensaje(p) {
+  const hoy = prHoy();
+  let que = p.detalle.split('\n')[0];
+  if (que.length > 60) que = que.slice(0, 57) + '...';
+  const base = p.numero
+    ? `Hola, ¿pudiste ver el presupuesto Nº ${p.numero} del ${prCorta(p.fechaEnvio)}?`
+    : `Hola, ¿pudiste ver el presupuesto del ${prCorta(p.fechaEnvio)} (${que})?`;
+  if (p.vence && p.vence >= hoy && prDiasEntre(hoy, p.vence) <= 3) return `${base} El precio se mantiene hasta el ${prCorta(p.vence)}, ¿te lo reservo?`;
+  return `${base} ¿Te quedó alguna duda?`;
+}
+// WhatsApp y llamada usan las mismas funciones que Contactos, así cuentan en el reporte
+function prWhatsApp(id) {
+  const p = prBuscar(id); if (!p) return;
+  const reg = abrirWhatsApp(p.cliente, 'Presupuesto', prMensaje(p));
+  if (reg) prAnotarAutomatico(id, reg, 'wa_env');
+}
+function prLlamar(id) {
+  const p = prBuscar(id); if (!p) return;
+  const reg = llamarCliente(p.cliente, 'Presupuesto', '');
+  if (reg) prAnotarAutomatico(id, reg, 'llamada');
+}
+function prAnotarAutomatico(id, reg, via) {
+  prCambiar(id, p => p.contactos.push({ id: reg.id, fecha: reg.fecha, hora: reg.hora, via, nota: '' }));
+  prModalContacto(id, reg.id);
+}
+
+function prAbrirModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+let prModalVia = 'llamada';
+let prModalEstado = 'enviado';
+// regId: contacto que ya quedó registrado al tocar WhatsApp o Llamar
+function prModalContacto(id, regId) {
+  const p = prBuscar(id); if (!p) return;
+  prModalVia = 'llamada';
+  prModalEstado = p.estado;
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">${regId ? '¿Cómo quedó?' : '📝 Anotar contacto'} · ${prEsc(p.cliente)}</div>
+    ${regId ? '' : `<label>Tipo</label><div class="ct-chips" id="prm-vias"></div>`}
+    <label for="prm-nota">Qué te dijo (opcional)</label>
+    <textarea class="notes-area" id="prm-nota" placeholder="Ej: lo consulta con el socio"></textarea>
+    <label>Estado</label>
+    <div class="ct-chips" id="prm-estados"></div>
+    <label for="prm-prox">Próximo contacto</label>
+    <div class="ct-chips" style="margin-bottom:8px;">
+      ${[[1, 'Mañana'], [2, 'En 2 días'], [7, 'En 7 días'], [15, 'En 15 días']].map(([n, l]) =>
+        `<button class="ct-chip" onclick="document.getElementById('prm-prox').value='${prSumarDias(prHoy(), n)}'">${l}</button>`).join('')}
+    </div>
+    <input type="date" id="prm-prox" value="${p.prox && p.prox > prHoy() ? p.prox : prSumarDias(prHoy(), 5)}">
+    <button class="save-btn" style="margin-top:14px;" onclick="prGuardarContacto('${id}','${regId || ''}')">💾 Guardar</button>
+    ${regId ? `<button class="link-btn" style="color:var(--red);" onclick="prDescartarContacto('${id}','${regId}')">No lo contacté: borrar este registro</button>` : ''}
+  `);
+  if (!regId) prModalVias();
+  prModalEstados();
+}
+function prModalVias(v) {
+  if (v) prModalVia = v;
+  document.getElementById('prm-vias').innerHTML = Object.entries(PR_VIAS).map(([k, x]) =>
+    `<button class="ct-chip ${k === prModalVia ? 'sel' : ''}" onclick="prModalVias('${k}')">${x.ico} ${x.label}</button>`).join('');
+}
+function prModalEstados(e) {
+  if (e) prModalEstado = e;
+  document.getElementById('prm-estados').innerHTML = ['enviado', 'conversacion'].map(k =>
+    `<button class="ct-chip ${k === prModalEstado ? 'sel' : ''}" onclick="prModalEstados('${k}')">${PR_ESTADOS[k]}</button>`).join('');
+}
+function prGuardarContacto(id, regId) {
+  const nota = document.getElementById('prm-nota').value.trim();
+  const prox = document.getElementById('prm-prox').value;
+  if (!prox) { showToast('Poné la fecha del próximo contacto'); return; }
+  const p = prBuscar(id); if (!p) return;
+  let nuevo = null;
+  if (regId) {
+    if (nota) saveContactos(getContactos().map(c => c.id === regId ? { ...c, nota } : c));
+  } else {
+    if (prModalVia === 'visita') {
+      registrarVisitaCliente(p.cliente, prHoy(), nota);
+      nuevo = { id: prNuevoId(), fecha: prHoy(), hora: horaActual(), via: 'visita', nota };
+    } else {
+      const reg = registrarContacto(p.cliente, prModalVia, 'Presupuesto', nota, prHoy());
+      nuevo = { id: reg.id, fecha: reg.fecha, hora: reg.hora, via: prModalVia, nota };
+    }
+  }
+  prCambiar(id, x => {
+    if (nuevo) x.contactos.push(nuevo);
+    else if (nota) { const c = x.contactos.find(c => c.id === regId); if (c) c.nota = nota; }
+    x.estado = prModalEstado;
+    x.prox = prox;
+  });
+  refrescarVistasContacto();
+  closeModal();
+  showToast('✅ Seguimiento guardado');
+}
+function prDescartarContacto(id, regId) {
+  borrarContactoPorId(regId);
+  prCambiar(id, p => { p.contactos = p.contactos.filter(c => c.id !== regId); });
+  closeModal();
+  showToast('Registro borrado');
+}
+
+let prModalMotivo = '';
+function prModalCierre(id, estado) {
+  const p = prBuscar(id); if (!p) return;
+  prModalMotivo = '';
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">${estado === 'ganado' ? '✅ Presupuesto ganado' : '✕ Presupuesto perdido'} · ${prEsc(p.cliente)}</div>
+    ${estado === 'perdido' ? `<label>Motivo</label><div class="ct-chips" id="prm-motivos"></div>` : ''}
+    <label for="prm-cierre-nota">Nota (opcional)</label>
+    <input type="text" id="prm-cierre-nota" placeholder="${estado === 'ganado' ? 'Ej: entrega la semana que viene' : 'Ej: le ofrecieron más plazo'}">
+    <button class="save-btn" style="margin-top:14px;" onclick="prCerrarPresupuesto('${id}','${estado}')">Confirmar</button>
+  `);
+  if (estado === 'perdido') prModalMotivos();
+}
+function prModalMotivos(m) {
+  if (m) prModalMotivo = m;
+  document.getElementById('prm-motivos').innerHTML = PR_MOTIVOS.map(x =>
+    `<button class="ct-chip ${x === prModalMotivo ? 'sel' : ''}" onclick="prModalMotivos('${x}')">${x}</button>`).join('');
+}
+function prCerrarPresupuesto(id, estado) {
+  if (estado === 'perdido' && !prModalMotivo) { showToast('Elegí el motivo'); return; }
+  const nota = document.getElementById('prm-cierre-nota').value.trim();
+  prCambiar(id, p => {
+    p.estado = estado; p.fechaCierre = prHoy(); p.notaCierre = nota;
+    p.motivoPerdida = estado === 'perdido' ? prModalMotivo : ''; p.prox = '';
+  });
+  closeModal();
+  showToast(estado === 'ganado' ? '🎉 Marcado como ganado' : 'Marcado como perdido');
+}
+function prReabrir(id) {
+  prFiltro = 'abiertos';
+  prCambiar(id, p => { p.estado = 'conversacion'; p.fechaCierre = ''; p.motivoPerdida = ''; p.notaCierre = ''; p.prox = prHoy(); });
+  showToast('Presupuesto reabierto: contactar hoy');
+}
+
+function exportPresupuestosCSV() {
+  const arr = getPresupuestos().slice().sort((a, b) => a.fechaEnvio.localeCompare(b.fechaEnvio));
+  if (!arr.length) { showToast('Todavía no cargaste presupuestos'); return; }
+  const rows = [['Enviado', 'Cliente', 'Localidad', 'Zona', 'Detalle', 'Moneda', 'Monto', 'Vence', 'Estado', 'Motivo pérdida', 'Nota de cierre', 'Fecha de cierre', 'Próximo contacto', 'Cant. contactos', 'Último contacto', 'Nº presupuesto']];
+  arr.forEach(p => {
+    const ult = (p.contactos || []).map(c => c.fecha).sort().pop() || '';
+    rows.push([fmtDate(p.fechaEnvio), p.cliente, getLocalidadCliente(p.cliente), p.zona && ZONAS[p.zona] ? ZONAS[p.zona].nombre : '', p.detalle,
+      p.moneda, p.monto == null ? '' : p.monto.toFixed(2), fmtDate(p.vence), PR_ESTADOS[p.estado], p.motivoPerdida, p.notaCierre,
+      fmtDate(p.fechaCierre), fmtDate(p.prox), (p.contactos || []).length, fmtDate(ult), p.numero || ''].map(csvField));
+  });
+  downloadCSV(rows, 'presupuestos_' + prHoy() + '.csv');
+}
+
+prActualizarBadge();
+document.getElementById('pr-prox').addEventListener('input', () => { prProxAuto = false; });
+// ===== PRESUPUESTO DESDE PDF (formato del sistema de AGDP) =====
+// El PDF se lee en el teléfono; solo se descarga el lector (pdf.js)
+const PDFJS_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+const PR_CODIGOS_KEY = 'agdpctes_codigos_cliente';
+let pdfLib = null;
+let pdfFallos = 0;
+let prPdf = null;          // datos del PDF que está en el formulario
+let pdfLeyendo = false;
+
+async function pdfCargarLector() {
+  if (pdfLib) return pdfLib;
+  try {
+    // Si falló antes, se pide con otra dirección para que el navegador lo reintente
+    const lib = await import(PDFJS_BASE + 'pdf.min.mjs' + (pdfFallos ? '?r=' + pdfFallos : ''));
+    lib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.mjs';
+    pdfLib = lib;
+    return lib;
+  } catch (e) {
+    pdfFallos++;
+    throw e;
+  }
+}
+
+// Junta los textos que están a la misma altura, de izquierda a derecha
+function pdfLineas(items) {
+  const textos = items.filter(i => i.str && i.str.trim())
+    .map(i => ({ s: i.str.trim(), x: i.transform[4], y: i.transform[5], fin: i.transform[4] + i.width }))
+    .sort((a, b) => b.y - a.y || a.x - b.x);
+  const lineas = [];
+  textos.forEach(t => {
+    const l = lineas[lineas.length - 1];
+    if (l && l.y - t.y <= 4.5) l.items.push(t);
+    else lineas.push({ y: t.y, items: [t] });
+  });
+  lineas.forEach(l => {
+    l.items.sort((a, b) => a.x - b.x);
+    l.texto = l.items.reduce((txt, t, i) => txt + (i && t.x - l.items[i - 1].fin > 0.8 ? ' ' : '') + t.s, '').replace(/\s+/g, ' ').trim();
+  });
+  return lineas;
+}
+
+function pdfNumero(s) { return Number(String(s).replace(/\./g, '').replace(',', '.')); }
+
+function pdfInterpretar(lineas) {
+  const SIM = '(U\\$S|U\\$D|US\\$|USD|u\\$s|\\$)';
+  const NUM = '(-?[\\d.]+,\\d{2})';
+  const buscar = re => { for (const l of lineas) { const m = l.texto.match(re); if (m) return m; } return null; };
+  const campo = re => { const m = buscar(re); return m ? m[1].trim() : ''; };
+
+  const nombre = campo(/Nombre del cliente\s*:\s*(.*?)\s*(?:V[áa]lido hasta.*)?$/i);
+  const total = buscar(new RegExp('\\bTOTAL\\s*' + SIM + '\\s*' + NUM));
+  if (!nombre || !total) return null;
+
+  const num = buscar(/N\s*[º°o]\.?\s*de\D{0,20}?(\d+)\s*-\s*(\d+)/);
+  const fecha = buscar(/Fecha\s*:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  const sub = buscar(new RegExp('Subtotal\\s*' + SIM + '\\s*' + NUM));
+
+  // Renglones de productos: entre el encabezado de la tabla y el pie
+  const reItem = new RegExp('^(-?[\\d.]+(?:,\\d+)?) (.+?) ?' + SIM + ' ?' + NUM + ' ?' + SIM + ' ?' + NUM + '$');
+  const items = [];
+  let enTabla = false, xUnidad = null;
+  lineas.forEach(l => {
+    if (/Cantidad/.test(l.texto) && /Descripci[óo]n/.test(l.texto)) {
+      enTabla = true;
+      const u = l.items.find(t => t.s === 'Unidad');
+      xUnidad = u ? u.x : null;
+      return;
+    }
+    if (!enTabla) return;
+    if (/Subtotal|vigencia|Plan Elegido|Gracias por/.test(l.texto)) { enTabla = false; return; }
+    const m = l.texto.match(reItem);
+    if (m) {
+      let desc = m[2].trim(), unidad = '';
+      const signo = l.items.find(t => t.s.startsWith('$') || /^U(\$S|\$D|S\$|SD)/i.test(t.s));
+      if (xUnidad !== null && signo) {
+        unidad = l.items.filter(t => t.x >= xUnidad - 12 && t.x < signo.x).map(t => t.s).join(' ');
+      }
+      if (!unidad) { const f = desc.match(/ (Unidad(?:es)?)$/i); if (f) unidad = f[1]; }
+      if (unidad && desc.endsWith(unidad)) desc = desc.slice(0, -unidad.length).trim();
+      items.push({ cantidad: pdfNumero(m[1]), desc, unidad, precio: pdfNumero(m[4]), importe: pdfNumero(m[6]) });
+    } else if (items.length && !l.texto.includes('$') && l.items[0].x > 60 && (xUnidad === null || l.items[0].x < xUnidad)) {
+      items[items.length - 1].desc += ' ' + l.texto;   // descripción en dos renglones
+    }
+  });
+
+  const avisos = [];
+  if (!items.length) avisos.push('No pude leer los productos: completalos a mano.');
+  else if (sub && Math.abs(items.reduce((s, i) => s + i.importe, 0) - pdfNumero(sub[2])) > 1) {
+    avisos.push('La suma de los productos no coincide con el subtotal: revisá que no falte ninguno.');
+  }
+
+  let fechaIso = '';
+  if (fecha) fechaIso = fecha[3] + '-' + fecha[2].padStart(2, '0') + '-' + fecha[1].padStart(2, '0');
+  else avisos.push('No pude leer la fecha.');
+
+  return {
+    nombre,
+    numero: num ? num[1] + '-' + num[2] : '',
+    fecha: fechaIso,
+    codigo: campo(/de Cliente\s*:\s*(\d+)/),
+    dias: Number(campo(/V[áa]lido hasta\s*:\s*(\d+)\s*d[íi]as/i)) || 0,
+    telefono: normalizarTelefono(campo(/tel[ée]fono\s*:\s*([+(]?\d[\d\s\-().]*)/i)),
+    localidad: campo(/Localidad\s*:\s*(.*?)\s*(?:Vendedor.*)?$/i).replace(/^\d+\s*-\s*/, ''),
+    plan: campo(/Plan Elegido\s+(.*?)\s*(?:TOTAL.*)?$/),
+    moneda: total[1] === '$' ? 'ARS' : 'USD',
+    total: pdfNumero(total[2]),
+    items,
+    avisos
+  };
+}
+
+function pdfDetalle(d) {
+  const signo = d.moneda === 'USD' ? 'US$ ' : '$ ';
+  const n = v => v.toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  const renglones = d.items.map(i => {
+    const unidad = i.unidad && !/^unidad/i.test(i.unidad) ? ' ' + i.unidad : '';
+    return `${n(i.cantidad)}${unidad} × ${i.desc} · ${signo}${i.importe.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  });
+  const pie = [d.numero ? 'Nº ' + d.numero : '', d.plan, d.items.length ? 'importes sin IVA' : ''].filter(Boolean).join(' · ');
+  return renglones.concat(pie).join('\n');
+}
+
+function getCodigosCliente() {
+  try { return JSON.parse(localStorage.getItem(PR_CODIGOS_KEY) || '{}'); }
+  catch (e) { return {}; }
+}
+// Palabras del nombre sin puntos, tipo de sociedad ni orden
+function pdfClave(nombre) {
+  return normalizarBusqueda(nombre).replace(/\./g, '').split(/[^a-z0-9]+/)
+    .filter(p => p && !['sa', 'srl', 'sas', 'ltda', 'sh'].includes(p)).sort().join(' ');
+}
+function pdfBuscarCliente(d) {
+  const lista = prClientes();
+  // Cliente que ya elegiste antes para este mismo código del sistema
+  const guardado = d.codigo && getCodigosCliente()[d.codigo];
+  if (guardado && guardado.clave === pdfClave(d.nombre) && lista.includes(guardado.cliente)) return guardado.cliente;
+  const exacto = lista.find(n => normalizarBusqueda(n) === normalizarBusqueda(d.nombre));
+  if (exacto) return exacto;
+  const parecidos = lista.filter(n => pdfClave(n) === pdfClave(d.nombre));
+  return parecidos.length === 1 ? parecidos[0] : '';
+}
+
+function pdfLimpiar() {
+  prPdf = null;
+  document.getElementById('pr-detalle').style.height = '';
+  const a = document.getElementById('pr-pdf-aviso');
+  a.innerHTML = '';
+  a.style.display = 'none';
+}
+// Se llama cada vez que queda elegido un cliente en el formulario
+function pdfClienteElegido() {
+  if (!prPdf) return;
+  const tel = document.getElementById('pr-tel');
+  if (!tel.value && prPdf.telefono) tel.value = telefonoParaMostrar(prPdf.telefono);
+  const n = document.getElementById('pr-pdf-nuevo');
+  if (n) n.remove();
+}
+
+function pdfAplicar(d) {
+  const previo = d.numero ? getPresupuestos().find(p => p.numero === d.numero) : null;
+  if (previo && !confirm(`Ya cargaste el presupuesto Nº ${d.numero} (${previo.cliente}).\n¿Actualizarlo con este PDF?`)) return;
+  prAbrirForm(previo || null);
+  prPdf = d;
+  const val = (id, v) => { document.getElementById(id).value = v; };
+  const cliente = previo ? previo.cliente : pdfBuscarCliente(d);
+  if (cliente) {
+    prSeleccionar(escAttr(cliente));
+    if (previo && previo.zona) prElegirZona(previo.zona);
+  } else {
+    val('pr-cliente', d.nombre);
+    val('pr-tel', d.telefono ? telefonoParaMostrar(d.telefono) : '');
+    prFormZona = getZonaDeLocalidad(d.localidad) || '';
+    prZonaChips('pr-form-zonas', prFormZona, 'prElegirZona');
+  }
+  val('pr-detalle', pdfDetalle(d));
+  document.getElementById('pr-detalle').style.height = '190px';
+  val('pr-monto', d.total.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  prMoneda(d.moneda);
+  const envio = d.fecha || prHoy();
+  val('pr-envio', envio);
+  val('pr-vence', d.dias ? prSumarDias(envio, d.dias) : '');
+  if (!previo) {
+    const prox = prSumarDias(envio, 2);
+    val('pr-prox', prox < prHoy() ? prHoy() : prox);
+  }
+  const aviso = document.getElementById('pr-pdf-aviso');
+  aviso.innerHTML = `<b>📄 Leído del PDF${d.numero ? ' · Nº ' + prEsc(d.numero) : ''}</b>
+    <div>Revisá los datos y tocá Guardar.</div>
+    ${cliente ? '' : `<div id="pr-pdf-nuevo"><div>⚠️ <b>${prEsc(d.nombre)}</b> no está en tu lista. Si figura con otro nombre, elegilo en el campo Cliente.</div>
+      <button type="button" class="export-btn" onclick="abrirNuevoCliente('pr','${escAttr(d.nombre)}')">➕ Cargarlo como cliente nuevo</button></div>`}
+    ${d.avisos.map(a => `<div>⚠️ ${prEsc(a)}</div>`).join('')}`;
+  aviso.style.display = '';
+  document.getElementById('pr-form').scrollIntoView({ block: 'start' });
+}
+
+async function prLeerPdf(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file || pdfLeyendo) return;
+  pdfLeyendo = true;
+  showToast('📄 Leyendo el PDF…');
+  try {
+    let lib;
+    try { lib = await pdfCargarLector(); }
+    catch (e) { console.error(e); alert('No se pudo cargar el lector de PDF. Revisá la conexión a internet y probá de nuevo.'); return; }
+    const tarea = lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false });
+    const lineas = [];
+    try {
+      const doc = await tarea.promise;
+      for (let n = 1; n <= Math.min(doc.numPages, 10); n++) {
+        const pagina = await doc.getPage(n);
+        lineas.push(...pdfLineas((await pagina.getTextContent()).items));
+      }
+    } finally { tarea.destroy(); }
+    if (!lineas.length) { alert('Este PDF no tiene texto para leer (parece una foto o un escaneo).'); return; }
+    const d = pdfInterpretar(lineas);
+    if (!d) { alert('No reconozco este PDF como un presupuesto del sistema. Cargalo a mano.'); return; }
+    pdfAplicar(d);
+  } catch (e) {
+    console.error(e);
+    alert('No se pudo leer el PDF. Probá de nuevo o cargá el presupuesto a mano.');
+  } finally {
+    pdfLeyendo = false;
+  }
+}
+
+// ===== INICIO =====
+migrarVisitasDelDiario();
+renderPresupuestos();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  actualizarHoy();
+  const activa = document.querySelector('.page.active').id.replace('page-', '');
+  // La agenda no se redibuja entera para no borrar lo que se está escribiendo
+  if (activa === 'agenda') { renderAgendaDias(); renderContactosDia(); }
+  else refrescarPagina(activa);
+  prActualizarBadge();
+});
+
+// ===== APPLE TOUCH ICON (generado dinámicamente) =====
+(function() {
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 180; canvas.height = 180;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#2e7d32';
+    const r = 36;
+    ctx.beginPath();
+    ctx.moveTo(r, 0); ctx.lineTo(180-r, 0); ctx.quadraticCurveTo(180, 0, 180, r);
+    ctx.lineTo(180, 180-r); ctx.quadraticCurveTo(180, 180, 180-r, 180);
+    ctx.lineTo(r, 180); ctx.quadraticCurveTo(0, 180, 0, 180-r);
+    ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.font = '110px serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🌿', 90, 95);
+    const link = document.createElement('link');
+    link.rel = 'apple-touch-icon';
+    link.href = canvas.toDataURL('image/png');
+    document.head.appendChild(link);
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
