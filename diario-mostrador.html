@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mostrador">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2e7d32">
+<meta name="description" content="Diario de mostrador: presupuestos, contactos y ventas por cliente">
+<link rel="manifest" href="data:application/json,%7B%22name%22%3A%20%22Diario%20de%20Mostrador%22%2C%20%22short_name%22%3A%20%22Mostrador%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%232e7d32%22%2C%20%22theme_color%22%3A%20%22%232e7d32%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A//www.w3.org/2000/svg%2527%2520viewBox%253D%25270%25200%2520100%2520100%2527%253E%253Crect%2520width%253D%2527100%2527%2520height%253D%2527100%2527%2520fill%253D%2527%25232e7d32%2527/%253E%253Ctext%2520y%253D%2527.9em%2527%2520font-size%253D%252780%2527%253E%25F0%259F%2593%2592%253C/text%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22any%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%7D%5D%7D">
+<title>Diario de Mostrador</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #2e7d32; --green-light: #4caf50; --green-pale: #e8f5e9;
+    --orange: #e65100; --orange-pale: #fff3e0;
+    --blue: #1565c0; --blue-pale: #e3f2fd;
+    --bg: #f5f5f5; --card: #ffffff;
+    --text: #1a1a1a; --muted: #757575; --border: #e0e0e0; --red: #c62828;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; padding-bottom: calc(80px + env(safe-area-inset-bottom)); -webkit-tap-highlight-color: transparent; }
+
+  header { background: var(--green); color: white; padding: 16px 20px 12px; padding-top: calc(16px + env(safe-area-inset-top)); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+
+  /* PWA install banner */
+  .pwa-banner { background: #1b5e20; color: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; gap: 10px; }
+  .pwa-banner-text { flex: 1; line-height: 1.4; }
+  .pwa-banner-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .pwa-install-btn { background: white; color: #1b5e20; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .pwa-close-btn { background: none; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0 4px; opacity: 0.8; }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 12px; }
+
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; margin-top: 12px; text-transform: uppercase; letter-spacing: 0.3px; }
+  label:first-child { margin-top: 0; }
+  input[type="text"], input[type="number"], input[type="date"] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 16px; background: white; color: var(--text); -webkit-appearance: none; }
+  input:focus { outline: none; border-color: var(--green); }
+  .notes-area { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; background: white; color: var(--text); resize: vertical; min-height: 70px; font-family: inherit; }
+  .notes-area:focus { outline: none; border-color: var(--green); }
+
+  /* ROW INPUTS */
+  .row { display: flex; gap: 8px; }
+  .row input { flex: 1; }
+  .icon-btn { padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 18px; cursor: pointer; background: white; white-space: nowrap; }
+  .icon-btn.green { background: var(--green-pale); border-color: var(--green-light); }
+  .icon-btn.blue { background: var(--blue-pale); border-color: var(--blue); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  /* SAVE */
+  .save-btn { width: 100%; padding: 16px; background: var(--orange); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; box-shadow: 0 3px 10px rgba(230,81,0,0.3); transition: all 0.2s; }
+  .save-btn:active { transform: scale(0.97); }
+
+  /* DETAIL MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; }
+  .modal-overlay.open { display: flex; align-items: flex-end; }
+  .modal { background: white; border-radius: 16px 16px 0 0; padding: 20px; width: 100%; max-height: 80vh; overflow-y: auto; }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--green); margin-bottom: 16px; }
+  .modal-close { float: right; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+  .detail-client { background: var(--green-pale); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .detail-client-name { font-weight: 700; font-size: 14px; color: var(--green); margin-bottom: 6px; }
+  .detail-pedido { font-size: 13px; color: var(--text); padding: 3px 0; }
+  .detail-pedido::before { content: "→ "; color: var(--orange); font-weight: 700; }
+
+  /* EXPORT */
+  .export-btn { width: 100%; padding: 14px; background: white; color: var(--green); border: 2px solid var(--green); border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid var(--border); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+  .bottom-nav button { flex: 1; padding: 10px 0; font-size: 11px; font-weight: 600; border: none; background: none; cursor: pointer; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bottom-nav button .ico { font-size: 22px; }
+  .bottom-nav button.active { color: var(--green); }
+
+  #toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: #333; color: white; padding: 10px 22px; border-radius: 24px; font-size: 14px; font-weight: 600; opacity: 0; transition: all 0.3s; z-index: 999; white-space: nowrap; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 15px; }
+  .empty-state .ico { font-size: 48px; margin-bottom: 12px; }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+  /* ===== AGENDA ===== */
+  .agenda-tab-btns { display: flex; gap: 6px; margin-bottom: 12px; }
+  .agenda-tab-btn { flex: 1; padding: 10px 6px; border: 1.5px solid var(--border); background: white; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .agenda-tab-btn.active { background: var(--green); border-color: var(--green); color: white; }
+  .agenda-semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px; }
+  .agenda-dia-tab { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border: 1.5px solid var(--border); background: white; border-radius: 10px; cursor: pointer; color: var(--text); font-family: inherit; }
+  .agenda-dia-tab .dia-num { font-size: 16px; font-weight: 800; }
+  .agenda-dia-tab.hoy { border-color: var(--green); }
+  .agenda-dia-tab.activo { background: var(--green); border-color: var(--green); color: white; }
+  .semaforo-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .semaforo-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+  .agenda-add-form { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .ac-search-wrap { position: relative; margin-bottom: 10px; }
+  .ac-search-wrap input { padding-right: 38px; }
+  .ac-search-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: none; background: none; font-size: 22px; color: var(--muted); cursor: pointer; display: none; padding: 4px 10px; }
+  .ac-search-clear.visible { display: block; }
+  .ac-search-results { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: white; border: 1.5px solid var(--border); border-radius: 10px; max-height: 280px; overflow-y: auto; z-index: 50; box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+  .ac-search-results.open { display: block; }
+  .ac-search-item { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .ac-search-item:active { background: var(--green-pale); }
+  .ac-search-name { font-size: 14px; font-weight: 700; }
+  .ac-search-loc { font-size: 12px; color: var(--muted); }
+  .ac-search-group { font-size: 11px; font-weight: 800; color: var(--muted); padding: 8px 12px 4px; background: var(--bg); }
+  .ac-search-empty { padding: 14px; text-align: center; color: var(--muted); font-size: 13px; }
+  .ac-search-results mark { background: #fff9c4; border-radius: 2px; }
+  .tipo-selector { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tipo-btn { flex: 1; padding: 10px 4px; border: 1.5px solid var(--border); background: white; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit; }
+  .tipo-btn.sel-visita { background: var(--green); border-color: var(--green); color: white; }
+  .tipo-btn.sel-llamado { background: var(--blue); border-color: var(--blue); color: white; }
+  .tipo-btn.sel-whatsapp { background: #1f9d48; border-color: #1f9d48; color: white; }
+  .tipo-btn.sel-recibido { background: #0f7a6c; border-color: #0f7a6c; color: white; }
+  .agenda-contacto { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border-radius: 10px; padding: 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .ac-semaforo { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; background: #9e9e9e; }
+  .ac-semaforo.verde { background: #4caf50; }
+  .ac-semaforo.amarillo { background: #ff9800; }
+  .ac-semaforo.rojo { background: #f44336; }
+  .ac-body { flex: 1; min-width: 0; }
+  .ac-nombre { font-size: 14px; font-weight: 700; }
+  .ac-loc, .ac-ultima { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .ac-prod { font-size: 12px; margin-top: 3px; }
+  .ac-tipo { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-top: 4px; background: var(--green-pale); color: var(--green); }
+  .ac-tipo.llamado { background: var(--blue-pale); color: var(--blue); }
+  .ac-tipo.whatsapp { background: #e6f6eb; color: #17793a; }
+  .ac-actions { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .ac-check { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--green); background: white; color: white; font-weight: 800; cursor: pointer; }
+  .ac-check.done { background: var(--green); }
+  .ac-del { border: none; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+  .ac-quick { width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; font-size: 15px; color: white; }
+  .olvidados-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .oi-nombre { font-size: 14px; font-weight: 700; }
+  .oi-loc { font-size: 12px; color: var(--muted); }
+  .oi-dias { font-size: 12px; font-weight: 800; color: var(--red); white-space: nowrap; }
+
+  /* ===== CONTACTOS ===== */
+  .ct-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .ct-chip { padding: 7px 11px; border-radius: 16px; border: 1.5px solid var(--border); background: white; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit; }
+  .ct-chip.sel { background: var(--text); border-color: var(--text); color: white; }
+  .accion-btn { width: 100%; padding: 15px; border: none; border-radius: 10px; color: white; font-size: 16px; font-weight: 800; cursor: pointer; margin: 14px 0 8px; font-family: inherit; }
+  .accion-btn.wa { background: #1f9d48; }
+  .accion-btn.tel { background: var(--blue); }
+  .link-btn { width: 100%; background: none; border: none; color: var(--green); font-weight: 700; font-size: 14px; padding: 8px; cursor: pointer; font-family: inherit; }
+  .seg { display: flex; background: var(--bg); border-radius: 10px; padding: 3px; margin-bottom: 10px; }
+  .seg button { flex: 1; border: none; background: none; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; font-family: inherit; }
+  .seg button.on { background: white; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .periodo-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .periodo-nav button { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--border); background: white; font-size: 20px; line-height: 1; cursor: pointer; color: var(--text); }
+  .periodo-nav .lbl { font-weight: 800; font-size: 15px; text-align: center; }
+  .num-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .num-box { background: var(--green-pale); border-radius: 8px; padding: 9px 4px 7px; text-align: center; }
+  .num-box .v { font-size: 22px; font-weight: 800; color: var(--green); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .num-box .l { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .tabla-num { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tabla-num th { font-size: 11px; color: var(--muted); font-weight: 700; text-align: center; padding: 6px 4px; border-bottom: 1.5px solid var(--border); white-space: nowrap; }
+  .tabla-num th:first-child, .tabla-num td:first-child { text-align: left; }
+  .tabla-num td { padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: center; font-variant-numeric: tabular-nums; }
+  .tabla-num td:first-child { font-weight: 700; font-size: 12px; }
+  .tabla-num td .sub { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .tabla-num td.tot { font-weight: 800; font-size: 15px; color: var(--green); }
+  .tabla-num td.cero { color: #cfcfcf; }
+  .tabla-num tbody tr { cursor: pointer; }
+  .tabla-num tbody tr:active { background: var(--green-pale); }
+  .tabla-num tfoot td { font-weight: 800; border-top: 1.5px solid var(--border); border-bottom: none; }
+  .tabla-vacia { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 8px; }
+  .ct-log-item { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .ct-log-item .ico { font-size: 18px; }
+  .ct-log-item .txt { flex: 1; min-width: 0; font-size: 13px; }
+  .ct-log-item .txt b { display: block; font-size: 13px; }
+  .ct-log-item .meta { font-size: 11px; color: var(--muted); }
+
+  /* ===== PRESUPUESTOS ===== */
+  .bottom-nav button { position: relative; font-size: 12px; min-width: 0; }
+  .nav-badge { display: none; position: absolute; top: 4px; left: calc(50% + 6px); min-width: 17px; height: 17px; border-radius: 9px; background: var(--red); color: white; font-size: 10px; font-weight: 800; line-height: 17px; text-align: center; padding: 0 4px; }
+  .nav-badge.visible { display: block; }
+  .pr-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pr-nums .num-box .v { font-size: 19px; overflow-wrap: anywhere; }
+  .pr-moneda { margin: 0; flex-shrink: 0; }
+  .pr-moneda button { min-width: 46px; }
+  .pr-card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-left: 5px solid #9e9e9e; }
+  .pr-card.rojo { border-left-color: #f44336; }
+  .pr-card.amarillo { border-left-color: #ff9800; }
+  .pr-card.verde { border-left-color: #4caf50; }
+  .pr-card.ganado { border-left-color: var(--green); }
+  .pr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .pr-cliente { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+  .pr-monto { font-size: 15px; font-weight: 800; color: var(--green); white-space: nowrap; }
+  .pr-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pr-detalle { font-size: 13px; margin-top: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pr-alerta { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 4px 9px; margin-top: 8px; background: var(--bg); color: var(--muted); }
+  .pr-alerta.rojo { background: #ffebee; color: var(--red); }
+  .pr-alerta.amarillo { background: var(--orange-pale); color: var(--orange); }
+  .pr-alerta.verde, .pr-alerta.ganado { background: var(--green-pale); color: var(--green); }
+  .pr-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .pr-btns button, .pr-btns a { border: 1.5px solid var(--border); background: white; color: var(--text); border-radius: 8px; padding: 9px 2px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; font-family: inherit; line-height: 1.3; }
+  .pr-btns .wa { background: #1f9d48; border-color: #1f9d48; color: white; }
+  .pr-btns .tel { background: var(--blue); border-color: var(--blue); color: white; }
+  .pr-btns .ok { color: var(--green); border-color: var(--green-light); }
+  .pr-btns .no { color: var(--red); }
+  .pr-card details { margin-top: 10px; font-size: 12px; }
+  .pr-card summary { cursor: pointer; color: var(--muted); font-weight: 700; }
+  .pr-hist { padding: 6px 0; border-bottom: 1px solid var(--border); }
+
+  /* ===== VISITAS ===== */
+  input[type="tel"] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 16px; background: white; color: var(--text); -webkit-appearance: none; }
+  .zona-chips { display: flex; gap: 6px; margin-bottom: 8px; }
+  .zona-chip { flex: 1; padding: 9px 4px; border-radius: 8px; border: 1.5px solid var(--border); background: white; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; font-family: inherit; }
+  .zona-chip.on { background: var(--green); border-color: var(--green); color: white; }
+  .zb-row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 6px; }
+  .zb-n { width: 58px; font-weight: 700; color: var(--muted); }
+  .zb-bar { flex: 1; height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; }
+  .zb-fill { height: 100%; border-radius: 5px; background: var(--green); }
+  .zb-v { width: 30px; text-align: right; font-weight: 800; }
+  #vi-barras { margin-bottom: 12px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .header-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .header-btn.principal { background: white; color: var(--green); }
+  .ac-nuevo { color: var(--green); font-weight: 700; font-size: 14px; }
+  #pr-pdf-aviso { background: var(--green-pale); border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
+  #pr-pdf-aviso > div, #pr-pdf-nuevo > div { margin-top: 5px; }
+  #pr-pdf-aviso .export-btn { background: white; margin: 8px 0 0; }
+  .pr-detalle { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+  .pr-detalle.abierto { display: block; }
+  .grid-2 > div { min-width: 0; }
+  .grid-2 input[type="date"] { min-width: 0; max-width: 100%; padding-left: 8px; padding-right: 8px; }
+  .header-btn { background: rgba(255,255,255,0.16); color: white; border: none; border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+  @media (max-width: 340px) { header h1 { font-size: 15px; } header p { font-size: 12px; } header { padding-left: 12px; padding-right: 12px; } .header-btn { padding: 8px 9px; font-size: 11px; } }
+  .tipo-selector.cuatro { display: grid; grid-template-columns: 1fr 1fr; }
+  .tipo-selector.cuatro .tipo-btn { flex: none; padding: 12px 4px; font-size: 14px; }
+  .tipo-btn.sel-mostrador { background: #6d4c41; border-color: #6d4c41; color: white; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📒 Diario de Mostrador</h1>
+    <p id="header-date"></p>
+  </div>
+  <div class="header-btns">
+    <button class="header-btn principal" id="btn-nuevo-cliente" onclick="abrirNuevoCliente()">➕ Cliente</button>
+    <button class="header-btn" id="btn-respaldo" onclick="showPage('respaldo')" aria-label="Respaldo" title="Respaldo">💾</button>
+  </div>
+</header>
+
+<div id="toast"></div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="active" onclick="showPage('presup')" id="nav-presup"><span class="ico">📄</span>Presupuestos<span class="nav-badge" id="pr-badge"></span></button>
+  <button onclick="showPage('contactos')" id="nav-contactos"><span class="ico">💬</span>Contactos</button>
+  <button onclick="showPage('ventas')" id="nav-ventas"><span class="ico">✅</span>Ventas</button>
+  <button onclick="showPage('reporte')" id="nav-reporte"><span class="ico">📊</span>Reporte</button>
+</div>
+
+<!-- ===== PRESUPUESTOS ===== -->
+<div class="page active" id="page-presup">
+  <div class="card">
+    <div class="card-title">📄 Resumen de presupuestos</div>
+    <div class="pr-nums" id="pr-nums"></div>
+  </div>
+
+  <button class="save-btn" id="pr-nuevo-btn" style="margin:0 0 14px;" onclick="prNuevo()">➕ Nuevo presupuesto</button>
+
+  <button class="export-btn" id="pr-pdf-btn" style="margin:0 0 14px;background:white;" onclick="document.getElementById('pr-pdf-file').click()">📄 Cargar PDF</button>
+  <input type="file" id="pr-pdf-file" accept="application/pdf,.pdf" style="display:none;" onchange="prLeerPdf(this)">
+
+  <div class="card" id="pr-form" style="display:none;">
+    <div class="card-title" id="pr-form-titulo">➕ Nuevo presupuesto</div>
+    <div id="pr-pdf-aviso" style="display:none;"></div>
+    <div class="ac-search-wrap">
+      <input type="text" id="pr-cliente" placeholder="🔍 Cliente (o escribí uno nuevo)" autocomplete="off"
+        oninput="prFiltrar(this.value)" onfocus="prFiltrar(this.value)" onblur="setTimeout(prCerrar,150)">
+      <div class="ac-search-results" id="pr-resultados"></div>
+    </div>
+    <label for="pr-tel">WhatsApp (opcional)</label>
+    <input type="tel" id="pr-tel" placeholder="Ej: 3764 123456 (sin 0 ni 15)">
+    <label for="pr-detalle">Productos / detalle</label>
+    <textarea class="notes-area" id="pr-detalle" placeholder="Ej: 20 bolsas Dekalb, 5 L Tranidex"></textarea>
+    <label for="pr-monto">Monto (opcional)</label>
+    <div class="row">
+      <div class="seg pr-moneda">
+        <button type="button" id="pr-mon-ARS" onclick="prMoneda('ARS')">$</button>
+        <button type="button" id="pr-mon-USD" onclick="prMoneda('USD')">US$</button>
+      </div>
+      <input type="text" inputmode="decimal" id="pr-monto" placeholder="Ej: 1.250.000">
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <div><label for="pr-envio">Enviado el</label><input type="date" id="pr-envio" onchange="prCambioEnvio()"></div>
+      <div><label for="pr-vence">Vence (opcional)</label><input type="date" id="pr-vence"></div>
+    </div>
+    <label for="pr-prox">Próximo contacto</label>
+    <input type="date" id="pr-prox">
+    <button class="save-btn" id="pr-guardar" onclick="prGuardar()">💾 Guardar presupuesto</button>
+    <button class="link-btn" onclick="prCerrarForm()">Cancelar</button>
+  </div>
+
+  <div class="seg" id="pr-filtros"></div>
+  <div id="pr-lista"></div>
+  <button class="export-btn" style="margin-top:8px;" onclick="exportPresupuestosCSV()">📥 Descargar presupuestos (CSV)</button>
+</div>
+
+<!-- ===== CONTACTOS ===== -->
+<div class="page" id="page-contactos">
+    <div class="card">
+      <div class="card-title">💬 Registrar contacto</div>
+      <div class="ac-search-wrap">
+        <input type="text" id="ct-buscar" placeholder="🔍 Buscar cliente..." autocomplete="off"
+          oninput="ctFiltrar(this.value)" onfocus="ctFiltrar(this.value)" onblur="setTimeout(ctCerrar,150)">
+        <button type="button" class="ac-search-clear" id="ct-clear" onclick="ctLimpiar()" aria-label="Borrar cliente">×</button>
+        <div class="ac-search-results" id="ct-resultados"></div>
+      </div>
+      <div id="ct-tel-row" style="display:none;">
+        <label for="ct-tel">WhatsApp del cliente</label>
+        <input type="tel" id="ct-tel" placeholder="Ej: 3764 123456 (sin 0 ni 15)" onchange="ctGuardarTel()">
+      </div>
+      <label>Tipo</label>
+      <div class="tipo-selector cuatro">
+        <button class="tipo-btn sel-whatsapp" id="ctt-wa_env" onclick="ctTipo('wa_env')">💬 Enviado</button>
+        <button class="tipo-btn" id="ctt-wa_rec" onclick="ctTipo('wa_rec')">📥 Recibido</button>
+        <button class="tipo-btn" id="ctt-llamada" onclick="ctTipo('llamada')">📞 Llamada</button>
+        <button class="tipo-btn" id="ctt-mostrador" onclick="ctTipo('mostrador')">🏪 Mostrador</button>
+      </div>
+      <label>Motivo</label>
+      <div class="ct-chips" id="ct-motivos"></div>
+      <label for="ct-fecha">Fecha</label>
+      <input type="date" id="ct-fecha">
+      <label for="ct-nota">Mensaje o nota (opcional)</label>
+      <input type="text" id="ct-nota" placeholder="Ej: le paso precio de Tranidex">
+      <button class="accion-btn wa" id="ct-accion" onclick="ctAccion()">💬 Abrir WhatsApp y registrar</button>
+      <button class="link-btn" id="ct-registrar-solo" onclick="ctRegistrar()">Solo registrar, sin abrir</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🕑 Últimos registros</div>
+      <div id="ct-log"></div>
+    </div>
+</div>
+
+<!-- ===== VENTAS ===== -->
+<div class="page" id="page-ventas">
+  <div class="card">
+    <div class="card-title">➕ Venta directa (sin presupuesto)</div>
+    <div class="ac-search-wrap">
+      <input type="text" id="vt-cliente" placeholder="🔍 Buscar cliente..." autocomplete="off"
+        oninput="vtFiltrar(this.value)" onfocus="vtFiltrar(this.value)" onblur="setTimeout(vtCerrar,150)">
+      <button type="button" class="ac-search-clear" id="vt-clear" onclick="vtLimpiar()" aria-label="Borrar cliente">×</button>
+      <div class="ac-search-results" id="vt-resultados"></div>
+    </div>
+    <label for="vt-detalle">Qué compró (opcional)</label>
+    <textarea class="notes-area" id="vt-detalle" placeholder="Ej: 2 bolsas de maíz, 5 L Tranidex"></textarea>
+    <label for="vt-monto">Monto (opcional)</label>
+    <div class="row">
+      <div class="seg pr-moneda">
+        <button type="button" id="vt-mon-ARS" onclick="vtSetMoneda('ARS')">$</button>
+        <button type="button" id="vt-mon-USD" onclick="vtSetMoneda('USD')">US$</button>
+      </div>
+      <input type="text" inputmode="decimal" id="vt-monto" placeholder="Ej: 350.000">
+    </div>
+    <label for="vt-fecha">Fecha</label>
+    <input type="date" id="vt-fecha">
+    <button class="save-btn" onclick="vtGuardar()">💾 Guardar venta</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">✅ Operaciones cerradas del mes</div>
+    <div class="periodo-nav">
+      <button onclick="vtMover(-1)" aria-label="Mes anterior">‹</button>
+      <div class="lbl" id="vt-mes-lbl"></div>
+      <button onclick="vtMover(1)" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="pr-nums" id="vt-nums"></div>
+    <div id="vt-lista" style="margin-top:12px;"></div>
+    <p class="hint">Los presupuestos que marcás como Ganado aparecen acá solos. Para corregirlos, andá a Presupuestos.</p>
+  </div>
+</div>
+
+<!-- ===== REPORTE ===== -->
+<div class="page" id="page-reporte">
+  <div class="card">
+    <div class="card-title">📊 Reporte mensual por cliente</div>
+    <div class="periodo-nav">
+      <button onclick="rpMover(-1)" aria-label="Mes anterior">‹</button>
+      <div class="lbl" id="rp-mes-lbl"></div>
+      <button onclick="rpMover(1)" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="num-grid" id="rp-nums"></div>
+    <div class="hint" id="rp-montos" style="margin:-4px 0 10px;"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--text);font-weight:600;margin:0 0 10px;">
+      <input type="checkbox" id="rp-incl" checked onchange="renderReporte()" style="width:18px;height:18px;margin:0;"> Incluir clientes sin movimientos
+    </label>
+    <div style="overflow-x:auto;"><table class="tabla-num" id="rp-tabla"></table></div>
+    <button class="export-btn" style="margin-top:12px;" onclick="exportReporteCSV()">📥 Descargar reporte del mes (CSV)</button>
+    <p class="hint" style="text-align:left;">Contactos = WhatsApp enviados y recibidos + llamadas + atención en mostrador.<br>Cerradas = presupuestos ganados + ventas directas.<br>Tocá un cliente para ver el detalle.</p>
+  </div>
+</div>
+
+<!-- ===== RESPALDO ===== -->
+<div class="page" id="page-respaldo">
+  <div class="card">
+    <div class="card-title">🛟 Copia de seguridad</div>
+    <button class="export-btn" onclick="descargarBackup()">💾 Descargar copia completa (.json)</button>
+    <button class="export-btn" onclick="document.getElementById('backup-file').click()">♻️ Restaurar desde una copia</button>
+    <input type="file" id="backup-file" accept=".json,application/json" style="display:none;" onchange="restaurarBackup(this)">
+    <p class="hint" style="margin-top:4px;">Guarda clientes, presupuestos, contactos, ventas y teléfonos. Los datos viven solo en este teléfono: conviene bajar una copia de vez en cuando.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Exportar (Excel)</div>
+    <button class="export-btn" onclick="exportPresupuestosCSV()">📄 Presupuestos (CSV)</button>
+    <button class="export-btn" onclick="exportContactosCSV()">💬 Historial de contactos (CSV)</button>
+    <button class="export-btn" onclick="exportVentasCSV()">✅ Operaciones cerradas (CSV)</button>
+  </div>
+</div>
+
+<script>
+// ===== BASE =====
+let todayStr = '';
+function actualizarHoy() {
+  const d = new Date();
+  // Fecha local, no UTC
+  todayStr = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  document.getElementById('header-date').textContent = d.toLocaleDateString('es-AR', { weekday:'long', day:'numeric', month:'long' });
+}
+actualizarHoy();
+
+function fmtDate(s) {
+  if (!s) return '';
+  const [y,m,d] = s.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const nav = document.getElementById('nav-' + name);
+  if (nav) nav.classList.add('active');
+  window.scrollTo(0, 0);
+  refrescarPagina(name);
+}
+function refrescarPagina(name) {
+  if (name === 'presup') renderPresupuestos();
+  if (name === 'contactos') initContactosTab();
+  if (name === 'ventas') initVentas();
+  if (name === 'reporte') renderReporte();
+}
+
+
+// ===== EXPORTS =====
+// Helper: escapar campo CSV correctamente
+function csvField(val) {
+  const s = String(val === null || val === undefined ? '' : val);
+  // Si tiene comas, comillas o saltos de línea, envolver en comillas
+  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+// Comparte o descarga un archivo de texto. En iPhone, sobre todo con la app
+// agregada a la pantalla de inicio, el enlace <a download> no siempre
+// guarda nada — no hay forma visible de fallar, simplemente no pasa nada.
+// La hoja de compartir nativa (navigator.share con un archivo) es la vía
+// confiable en iOS: deja elegir "Guardar en Archivos" directamente.
+async function compartirOdescargarArchivo(content, filename, mimeType) {
+  const blob = (content instanceof Blob) ? content : new Blob([content], { type: mimeType });
+  let compartido = false;
+
+  try {
+    const file = new File([blob], filename, { type: mimeType });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      compartido = true;
+      showToast('✅ Compartido');
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') {
+      // El usuario cerró la hoja de compartir sin elegir nada — no forzamos
+      // una descarga aparte, fue una decisión suya.
+      compartido = true;
+    }
+  }
+  if (compartido) return;
+
+  // Fallback: descarga tradicional (Android, Safari en pestaña, escritorio)
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+    showToast('✅ Archivo descargado');
+  } catch (e2) {
+    showToast('⚠️ No se pudo generar el archivo');
+  }
+}
+
+function downloadCSV(rows, filename) {
+  // BOM UTF-8 para que Excel en español lo abra bien
+  const csv = '\uFEFF' + rows.map(r => Array.isArray(r) ? r.join(',') : '').join('\r\n');
+  compartirOdescargarArchivo(csv, filename, 'text/csv;charset=utf-8;');
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+// ===== CLIENTES =====
+// La lista arranca vacía: cada persona carga la suya (➕ Cliente, o pegando una lista desde Excel).
+const MAPA_CLIENTES = [];
+const CLIENTES_EXTRA_KEY = 'mostrador_clientes_extra';
+function getClientesExtra() {
+  try { return JSON.parse(localStorage.getItem(CLIENTES_EXTRA_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+function saveClientesExtra(arr) {
+  try { localStorage.setItem(CLIENTES_EXTRA_KEY, JSON.stringify(arr)); return true; }
+  catch(e) { showToast('⚠️ Sin espacio para guardar los clientes.'); return false; }
+}
+getClientesExtra().forEach(c => {
+  if (!MAPA_CLIENTES.some(x => x.cliente === c.cliente)) MAPA_CLIENTES.push(c);
+});
+
+function todosLosClientes() {
+  const nombres = new Set(MAPA_CLIENTES.map(c => c.cliente));
+  try { getPresupuestos().forEach(p => nombres.add(p.cliente)); } catch(e) {}
+  try { getVentas().forEach(v => nombres.add(v.cliente)); } catch(e) {}
+  try { getContactos().forEach(c => nombres.add(c.cliente)); } catch(e) {}
+  return [...nombres].sort((a, b) => a.localeCompare(b, 'es'));
+}
+function getLocalidadCliente(nombre) {
+  const mc = MAPA_CLIENTES.find(c => c.cliente === nombre);
+  return mc ? (mc.localidad || '') : '';
+}
+function normalizarBusqueda(s) {
+  return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+}
+function resaltar(texto, q) {
+  if (!q) return prEsc(texto);
+  const t = prEsc(texto);
+  return t.replace(new RegExp('('+prEsc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');
+}
+
+// ── Cliente nuevo ──
+// destino: buscador desde el que se pidió ('pr', 'ct' o 'vt'), para dejarlo elegido al guardar
+let ncDestino = '';
+function itemClienteNuevo(valor, destino) {
+  const t = (valor || '').trim();
+  if (!t) return '';
+  const q = normalizarBusqueda(t);
+  if (todosLosClientes().some(n => normalizarBusqueda(n) === q)) return '';
+  return `<div class="ac-search-item ac-nuevo" onmousedown="event.preventDefault()" onclick="abrirNuevoCliente('${destino}','${escAttr(t)}')">➕ Cargar “${prEsc(t)}” como cliente nuevo</div>`;
+}
+function abrirNuevoCliente(destino, nombreEnc) {
+  ncDestino = destino || '';
+  if (document.activeElement) document.activeElement.blur();
+  document.querySelectorAll('.ac-search-results').forEach(c => c.classList.remove('open'));
+  const agregados = getClientesExtra();
+  const locPdf = (destino === 'pr' && typeof prPdf !== 'undefined' && prPdf && prPdf.localidad) ? prPdf.localidad : '';
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">➕ Cliente nuevo</div>
+    <label>Nombre del cliente</label>
+    <input type="text" id="nc-nombre" placeholder="Nombre o razón social" value="${prEsc(nombreEnc ? decodeURIComponent(nombreEnc) : '')}">
+    <label>Localidad (opcional)</label>
+    <input type="text" id="nc-localidad" placeholder="Ej: Eldorado" value="${prEsc(locPdf)}">
+    <label>WhatsApp (opcional)</label>
+    <input type="tel" id="nc-tel" placeholder="Ej: 3764 123456 (sin 0 ni 15)" value="${destino === 'pr' ? prEsc(document.getElementById('pr-tel').value) : ''}">
+    <button class="save-btn" style="margin-top:16px;" onclick="guardarNuevoCliente()">✅ Guardar cliente</button>
+    <button class="link-btn" onclick="abrirPegarClientes()">📋 Pegar una lista de clientes (desde Excel)</button>
+    ${agregados.length ? `<details style="margin-top:14px;"><summary style="cursor:pointer;color:var(--muted);font-weight:700;font-size:13px;">Mis clientes (<span id="nc-cant">${agregados.length}</span>)</summary>
+      ${agregados.map(c => `<div class="ct-log-item"><div class="txt"><b>${prEsc(c.cliente)}</b>${c.localidad ? `<span class="meta">${prEsc(c.localidad)}</span>` : ''}</div>
+      <button class="ac-del" onclick="eliminarClienteExtra('${escAttr(c.cliente)}', this)" aria-label="Sacar cliente">🗑</button></div>`).join('')}</details>` : ''}
+  `);
+}
+function guardarNuevoCliente() {
+  // Las comillas dobles rompen los botones de las listas
+  const nombre = document.getElementById('nc-nombre').value.replace(/"/g, "'").replace(/\s+/g, ' ').trim();
+  const localidad = document.getElementById('nc-localidad').value.trim();
+  if (!nombre) { showToast('Ingresá el nombre del cliente'); return; }
+  if (todosLosClientes().some(n => normalizarBusqueda(n) === normalizarBusqueda(nombre))) { showToast('Ya existe un cliente con ese nombre'); return; }
+  const telRaw = document.getElementById('nc-tel').value.trim();
+  if (telRaw) {
+    const tel = normalizarTelefono(telRaw);
+    if (!tel) { showToast('⚠️ Revisá el número: código de área + número, 10 dígitos'); return; }
+    const tels = getTelefonos(); tels[nombre] = tel; saveTelefonos(tels);
+  }
+  const nuevo = { cliente: nombre, localidad, custom: true };
+  if (!saveClientesExtra(getClientesExtra().concat(nuevo))) return;
+  MAPA_CLIENTES.push(nuevo);
+  closeModal();
+  usarClienteNuevo(nombre);
+  showToast('✅ Cliente agregado');
+}
+function usarClienteNuevo(nombre) {
+  const destino = ncDestino;
+  ncDestino = '';
+  if (destino === 'pr') prSeleccionar(escAttr(nombre));
+  if (destino === 'ct') ctSeleccionar(escAttr(nombre));
+  if (destino === 'vt') vtSeleccionar(escAttr(nombre));
+  if (document.getElementById('page-reporte').classList.contains('active')) renderReporte();
+}
+function eliminarClienteExtra(enc, boton) {
+  const nombre = decodeURIComponent(enc);
+  if (!confirm(`¿Sacar a "${nombre}" de tu lista?\nSus presupuestos y contactos ya registrados se conservan.`)) return;
+  const i = MAPA_CLIENTES.findIndex(c => c.cliente === nombre && c.custom);
+  if (i !== -1) MAPA_CLIENTES.splice(i, 1);
+  saveClientesExtra(getClientesExtra().filter(c => c.cliente !== nombre));
+  if (boton && boton.closest('.ct-log-item')) boton.closest('.ct-log-item').remove();
+  const cant = document.getElementById('nc-cant');
+  if (cant) cant.textContent = getClientesExtra().length;
+  showToast('Cliente sacado de la lista');
+}
+
+// ── Pegar una lista de clientes ──
+function abrirPegarClientes() {
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">📋 Pegar lista de clientes</div>
+    <p class="hint" style="text-align:left;margin-bottom:8px;">
+      Un cliente por línea. Si querés cargar también el WhatsApp, ponelo después del nombre, separado por tabulación, punto y coma o coma.<br>
+      Podés copiar dos columnas de Excel (Nombre y Teléfono) y pegarlas acá. Los que ya existen se saltean.
+    </p>
+    <textarea id="pegar-clientes-texto" class="notes-area" style="min-height:180px;" placeholder="Juan Pérez; 3764 123456
+Estancia La Aurora
+Cooperativa del Norte, 3755 654321"></textarea>
+    <button class="save-btn" style="margin-top:10px;" onclick="procesarPegarClientes()">✅ Cargar clientes</button>
+    <div id="pegar-clientes-resultado" style="margin-top:12px;font-size:13px;text-align:left;"></div>
+  `);
+}
+function procesarPegarClientes() {
+  const texto = document.getElementById('pegar-clientes-texto').value;
+  const lineas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lineas.length) { showToast('Pegá al menos un cliente'); return; }
+  const existentes = new Set(todosLosClientes().map(normalizarBusqueda));
+  const nuevos = [], tels = {}, telMalos = [];
+  let repetidos = 0;
+  lineas.forEach((linea, i) => {
+    let nombre = linea, tel = '';
+    const partes = linea.split(/\t|;/).map(s => s.trim());
+    if (partes.length > 1) { nombre = partes[0]; tel = partes[1]; }
+    else {
+      const m = linea.match(/^(.*?),\s*(\+?[\d\s().\-]{8,})$/);
+      if (m) { nombre = m[1].trim(); tel = m[2].trim(); }
+    }
+    nombre = nombre.replace(/"/g, "'").replace(/\s+/g, ' ').trim();
+    if (!nombre) return;
+    if (i === 0 && /^(cliente|clientes|nombre|razon social)$/.test(normalizarBusqueda(nombre).trim())) return;
+    const clave = normalizarBusqueda(nombre);
+    if (existentes.has(clave)) { repetidos++; return; }
+    existentes.add(clave);
+    nuevos.push({ cliente: nombre, localidad: '', custom: true });
+    if (tel) { const n = normalizarTelefono(tel); if (n) tels[nombre] = n; else telMalos.push(nombre); }
+  });
+  const res = document.getElementById('pegar-clientes-resultado');
+  if (!nuevos.length) {
+    res.innerHTML = `<div style="background:var(--orange-pale);border-radius:8px;padding:10px 12px;">No se agregó ningún cliente nuevo${repetidos ? ` (${repetidos} ya estaban cargados)` : ''}.</div>`;
+    return;
+  }
+  if (!saveClientesExtra(getClientesExtra().concat(nuevos))) return;
+  MAPA_CLIENTES.push(...nuevos);
+  if (Object.keys(tels).length) saveTelefonos(Object.assign(getTelefonos(), tels));
+  res.innerHTML = `<div style="background:var(--green-pale);border-radius:8px;padding:10px 12px;margin-bottom:8px;">
+      <strong>✅ ${nuevos.length}</strong> cliente${nuevos.length === 1 ? '' : 's'} agregado${nuevos.length === 1 ? '' : 's'}${repetidos ? ` · <strong>${repetidos}</strong> ya estaba${repetidos === 1 ? '' : 'n'}` : ''}${Object.keys(tels).length ? ` · ${Object.keys(tels).length} con WhatsApp` : ''}</div>`
+    + (telMalos.length ? `<div><strong>⚠️ Número no válido (${telMalos.length}):</strong>${telMalos.map(n => `<div style="color:var(--muted);font-size:12px;">${prEsc(n)}</div>`).join('')}<div style="color:var(--muted);font-size:12px;margin-top:4px;">Se cargaron igual, sin teléfono. Usá código de área + número, 10 dígitos.</div></div>` : '');
+  document.getElementById('pegar-clientes-texto').value = '';
+  showToast(`✅ ${nuevos.length} cliente${nuevos.length === 1 ? '' : 's'} cargado${nuevos.length === 1 ? '' : 's'}`);
+}
+
+
+// ===== CONTACTOS (registro de WhatsApp y llamadas) =====
+// Cada contacto queda guardado con fecha y hora, para poder mostrarle a
+// AGDP cuántas veces se contactó a cada cliente por semana y por mes.
+const CONTACTOS_KEY = 'mostrador_contactos';
+const TELEFONOS_KEY = 'mostrador_telefonos';
+const TIPOS_CONTACTO = {
+  wa_env:  { label: 'WhatsApp enviado',  ico: '💬' },
+  wa_rec:  { label: 'WhatsApp recibido', ico: '📥' },
+  llamada: { label: 'Llamada',           ico: '📞' },
+  mostrador: { label: 'Atención en mostrador', ico: '🏪' },
+};
+const MOTIVOS_CONTACTO = ['Seguimiento', 'Presupuesto', 'Pedido', 'Cobranza', 'Consulta técnica', 'Otro'];
+
+function getContactos() {
+  try { return JSON.parse(localStorage.getItem(CONTACTOS_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveContactos(arr) {
+  try { localStorage.setItem(CONTACTOS_KEY, JSON.stringify(arr)); }
+  catch(e) { showToast('⚠️ Sin espacio para guardar contactos.'); }
+}
+function getTelefonos() {
+  try { return JSON.parse(localStorage.getItem(TELEFONOS_KEY) || '{}'); } catch(e) { return {}; }
+}
+function saveTelefonos(t) {
+  try { localStorage.setItem(TELEFONOS_KEY, JSON.stringify(t)); } catch(e) {}
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function fechaStr(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function horaActual() { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function escAttr(s) { return encodeURIComponent(s).replace(/'/g, '%27'); }
+
+function registrarContacto(cliente, tipo, motivo, nota, fecha) {
+  const arr = getContactos();
+  const reg = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    fecha: fecha || todayStr, hora: horaActual(),
+    cliente, tipo, motivo: motivo || '', nota: nota || '',
+  };
+  arr.push(reg);
+  saveContactos(arr);
+  refrescarVistasContacto();
+  return reg;
+}
+function borrarContactoPorId(id) {
+  saveContactos(getContactos().filter(c => c.id !== id));
+  refrescarVistasContacto();
+}
+function eliminarContacto(id) {
+  if (!confirm('¿Borrar este registro de contacto?')) return;
+  borrarContactoPorId(id);
+  showToast('Registro borrado');
+}
+
+// Número argentino → formato internacional que usa WhatsApp (549 + área + número)
+function normalizarTelefono(raw) {
+  let d = (raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('0')) d = d.slice(1);
+  if (d.startsWith('549')) d = d.slice(3);
+  else if (d.startsWith('54') && d.length >= 12) d = d.slice(2);
+  // Sacar el "15" de celulares escritos a la antigua (área + 15 + número)
+  if (d.length === 12) {
+    for (const i of [2, 3, 4]) {
+      if (d.substr(i, 2) === '15') { d = d.slice(0, i) + d.slice(i + 2); break; }
+    }
+  }
+  return d.length === 10 ? '549' + d : '';
+}
+function telefonoParaMostrar(t) {
+  if (!t) return '';
+  return t.startsWith('549') ? t.slice(3) : t;
+}
+function telefonoDeCliente(cliente, pedirSiFalta) {
+  const tels = getTelefonos();
+  if (tels[cliente]) return tels[cliente];
+  if (!pedirSiFalta) return '';
+  const raw = prompt(`Número de ${cliente}\nCon código de área, sin 0 ni 15. Ej: 3764 123456`);
+  if (!raw) return '';
+  const n = normalizarTelefono(raw);
+  if (!n) { showToast('⚠️ Revisá el número: código de área + número, 10 dígitos'); return ''; }
+  tels[cliente] = n;
+  saveTelefonos(tels);
+  return n;
+}
+function esCelular() { return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent); }
+
+function abrirWhatsApp(cliente, motivo, mensaje, fecha) {
+  const tel = telefonoDeCliente(cliente, true);
+  if (!tel) return null;
+  const reg = registrarContacto(cliente, 'wa_env', motivo || 'Seguimiento', mensaje || '', fecha);
+  const txt = mensaje ? encodeURIComponent(mensaje) : '';
+  showToast('💬 Contacto registrado');
+  setTimeout(() => {
+    if (esCelular()) {
+      window.location.href = 'whatsapp://send?phone=' + tel + (txt ? '&text=' + txt : '');
+    } else {
+      window.open('https://wa.me/' + tel + (txt ? '?text=' + txt : ''), '_blank');
+    }
+  }, 150);
+  return reg;
+}
+function llamarCliente(cliente, motivo, nota, fecha) {
+  const tel = telefonoDeCliente(cliente, true);
+  if (!tel) return null;
+  const reg = registrarContacto(cliente, 'llamada', motivo || 'Seguimiento', nota || '', fecha);
+  showToast('📞 Llamada registrada');
+  setTimeout(() => { window.location.href = 'tel:+' + tel; }, 150);
+  return reg;
+}
+function abrirWhatsAppEnc(c) { abrirWhatsApp(decodeURIComponent(c)); }
+function llamarClienteEnc(c) { llamarCliente(decodeURIComponent(c)); }
+
+function refrescarVistasContacto() {
+  if (document.getElementById('page-contactos').classList.contains('active')) renderContactosLog();
+  if (document.getElementById('page-reporte').classList.contains('active')) renderReporte();
+}
+
+// Cantidad de contactos (WhatsApp + llamadas) de un cliente en un rango de fechas
+function contactosDeCliente(cliente, desde, hasta) {
+  return getContactos().filter(c => c.cliente === cliente && c.fecha >= desde && c.fecha <= hasta);
+}
+function rangoDeMes(key) {
+  if (key === 'all') return { desde: '0000-00-00', hasta: '9999-99-99' };
+  const [y, m] = key.split('-').map(Number);
+  return { desde: key + '-01', hasta: key + '-' + pad2(new Date(y, m, 0).getDate()) };
+}
+
+// ── Formulario "Registrar contacto" ──
+let ctCliente = '';
+let ctTipoSel = 'wa_env';
+let ctMotivoSel = 'Seguimiento';
+
+function ctTodosLosClientes() {
+  return todosLosClientes();
+}
+function ctFiltrar(valor) {
+  const cont = document.getElementById('ct-resultados');
+  document.getElementById('ct-clear').classList.toggle('visible', !!valor);
+  if (valor && valor === ctCliente) { cont.classList.remove('open'); return; }
+  if (ctCliente && valor !== ctCliente) { ctCliente = ''; document.getElementById('ct-tel-row').style.display = 'none'; }
+  const q = normalizarBusqueda(valor);
+  const lista = ctTodosLosClientes().filter(n => {
+    if (!q) return true;
+    if (normalizarBusqueda(n).includes(q)) return true;
+    const loc = getLocalidadCliente(n);
+    return loc && normalizarBusqueda(loc).includes(q);
+  }).slice(0, 40);
+  cont.innerHTML = (lista.length
+    ? lista.map(n => {
+        const loc = getLocalidadCliente(n);
+        return `<div class="ac-search-item" onmousedown="event.preventDefault();ctSeleccionar('${escAttr(n)}')">
+          <div class="ac-search-name">${resaltar(n, valor)}</div>${loc ? `<div class="ac-search-loc">📍 ${resaltar(loc, valor)}</div>` : ''}</div>`;
+      }).join('')
+    : '<div class="ac-search-empty">Sin resultados</div>') + itemClienteNuevo(valor, 'ct');
+  cont.classList.add('open');
+}
+function ctSeleccionar(enc) {
+  ctCliente = decodeURIComponent(enc);
+  document.getElementById('ct-buscar').value = ctCliente;
+  document.getElementById('ct-clear').classList.add('visible');
+  document.getElementById('ct-tel').value = telefonoParaMostrar(getTelefonos()[ctCliente] || '');
+  document.getElementById('ct-tel-row').style.display = '';
+  ctCerrar();
+}
+function ctCerrar() { const c = document.getElementById('ct-resultados'); if (c) c.classList.remove('open'); }
+function ctLimpiar() {
+  ctCliente = '';
+  document.getElementById('ct-buscar').value = '';
+  document.getElementById('ct-clear').classList.remove('visible');
+  document.getElementById('ct-tel-row').style.display = 'none';
+  ctCerrar();
+}
+function ctGuardarTel() {
+  if (!ctCliente) return;
+  const raw = document.getElementById('ct-tel').value;
+  const tels = getTelefonos();
+  if (!raw.trim()) { delete tels[ctCliente]; saveTelefonos(tels); return; }
+  const n = normalizarTelefono(raw);
+  if (!n) { showToast('⚠️ Revisá el número: código de área + número, 10 dígitos'); return; }
+  tels[ctCliente] = n;
+  saveTelefonos(tels);
+  showToast('📱 Número guardado');
+}
+function ctTipo(tipo) {
+  ctTipoSel = tipo;
+  const clases = { wa_env: 'sel-whatsapp', wa_rec: 'sel-recibido', llamada: 'sel-llamado', mostrador: 'sel-mostrador' };
+  Object.keys(clases).forEach(t => {
+    document.getElementById('ctt-' + t).className = 'tipo-btn' + (t === tipo ? ' ' + clases[t] : '');
+  });
+  const btn = document.getElementById('ct-accion');
+  if (tipo === 'wa_env') { btn.style.display = ''; btn.className = 'accion-btn wa'; btn.textContent = '💬 Abrir WhatsApp y registrar'; }
+  else if (tipo === 'llamada') { btn.style.display = ''; btn.className = 'accion-btn tel'; btn.textContent = '📞 Llamar y registrar'; }
+  else { btn.style.display = 'none'; }
+  document.getElementById('ct-registrar-solo').textContent = tipo === 'wa_rec' ? '✓ Registrar mensaje recibido' : tipo === 'mostrador' ? '✓ Registrar atención en mostrador' : 'Solo registrar, sin abrir';
+}
+function ctRenderMotivos() {
+  document.getElementById('ct-motivos').innerHTML = MOTIVOS_CONTACTO.map(m =>
+    `<button class="ct-chip ${m === ctMotivoSel ? 'sel' : ''}" onclick="ctMotivo('${m}')">${m}</button>`).join('');
+}
+function ctMotivo(m) { ctMotivoSel = m; ctRenderMotivos(); }
+function ctLeerForm() {
+  if (!ctCliente) { showToast('Elegí un cliente'); return null; }
+  if (document.getElementById('ct-tel').value.trim()) ctGuardarTel();
+  return {
+    fecha: document.getElementById('ct-fecha').value || todayStr,
+    nota: document.getElementById('ct-nota').value.trim(),
+  };
+}
+function ctResetForm() {
+  document.getElementById('ct-nota').value = '';
+  document.getElementById('ct-fecha').value = todayStr;
+  ctLimpiar();
+}
+function ctAccion() {
+  const f = ctLeerForm(); if (!f) return;
+  const reg = ctTipoSel === 'llamada'
+    ? llamarCliente(ctCliente, ctMotivoSel, f.nota, f.fecha)
+    : abrirWhatsApp(ctCliente, ctMotivoSel, f.nota, f.fecha);
+  if (reg) ctResetForm();
+}
+function ctRegistrar() {
+  const f = ctLeerForm(); if (!f) return;
+  registrarContacto(ctCliente, ctTipoSel, ctMotivoSel, f.nota, f.fecha);
+  showToast('✅ ' + TIPOS_CONTACTO[ctTipoSel].label + ' registrado');
+  ctResetForm();
+}
+
+function renderContactosLog() {
+  const arr = getContactos().slice().sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora)).slice(0, 20);
+  const el = document.getElementById('ct-log');
+  if (!arr.length) {
+    el.innerHTML = '<div class="tabla-vacia">Todavía no hay contactos registrados. Elegí un cliente arriba y tocá el botón verde.</div>';
+    return;
+  }
+  el.innerHTML = arr.map(c => {
+    const t = TIPOS_CONTACTO[c.tipo] || { ico: '•', label: c.tipo };
+    return `<div class="ct-log-item"><div class="ico">${t.ico}</div>
+      <div class="txt"><b>${c.cliente}</b><span class="meta">${t.label}${c.motivo ? ' · ' + c.motivo : ''}${c.nota ? ' · ' + c.nota : ''}</span></div>
+      <div class="meta" style="text-align:right;">${fmtDate(c.fecha).slice(0, 5)}<br>${c.hora}</div>
+      <button class="ac-del" onclick="eliminarContacto('${c.id}')" aria-label="Borrar">×</button></div>`;
+  }).join('');
+}
+function renderContactosTab() {
+  renderContactosLog();
+}
+
+function initContactosTab() {
+  if (!document.getElementById('ct-fecha').value) document.getElementById('ct-fecha').value = todayStr;
+  document.getElementById('ct-fecha').max = todayStr;
+  ctRenderMotivos();
+  ctTipo(ctTipoSel);
+  renderContactosTab();
+}
+
+function exportContactosCSV() {
+  const arr = getContactos().slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  if (!arr.length) { showToast('Todavía no hay contactos registrados'); return; }
+  const rows = [['Fecha', 'Hora', 'Cliente', 'Tipo', 'Motivo', 'Nota']];
+  arr.forEach(c => rows.push([fmtDate(c.fecha), c.hora, csvField(c.cliente),
+    csvField(TIPOS_CONTACTO[c.tipo] ? TIPOS_CONTACTO[c.tipo].label : c.tipo), csvField(c.motivo), csvField(c.nota)]));
+  downloadCSV(rows, 'historial_contactos.csv');
+}
+
+// ===== COPIA DE SEGURIDAD =====
+// Solo se guardan los datos de esta app (claves "mostrador_")
+const PREFIJO_DATOS = 'mostrador_';
+function descargarBackup() {
+  const datos = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(PREFIJO_DATOS)) datos[k] = localStorage.getItem(k);
+  }
+  const json = JSON.stringify({ app: 'diario-de-mostrador', fecha: new Date().toISOString(), datos }, null, 1);
+  compartirOdescargarArchivo(json, 'mostrador_backup_' + todayStr + '.json', 'application/json');
+}
+function restaurarBackup(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(reader.result);
+      if (!obj || obj.app !== 'diario-de-mostrador' || !obj.datos) throw new Error('formato');
+      const claves = Object.keys(obj.datos).filter(k => k.startsWith(PREFIJO_DATOS));
+      if (!confirm(`Esta copia es del ${fmtDate((obj.fecha || '').slice(0, 10))} y tiene ${claves.length} grupos de datos.\nReemplaza lo que hay ahora en la app. ¿Seguir?`)) return;
+      claves.forEach(k => localStorage.setItem(k, obj.datos[k]));
+      showToast('✅ Copia restaurada');
+      setTimeout(() => location.reload(), 800);
+    } catch (e) {
+      showToast('⚠️ El archivo no es una copia del Diario de Mostrador');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+
+// ===== PRESUPUESTOS (seguimiento) =====
+const PRESUP_KEY = 'mostrador_presupuestos';
+const PR_ESTADOS = { enviado: 'Enviado', conversacion: 'En conversación', ganado: 'Ganado', perdido: 'Perdido' };
+const PR_MOTIVOS = ['Precio', 'Plazo de pago', 'Sin stock', 'Compró a otro', 'Sin respuesta', 'Otro'];
+const PR_VIAS = {
+  wa_env:  { label: 'WhatsApp enviado',  ico: '💬' },
+  wa_rec:  { label: 'WhatsApp recibido', ico: '📥' },
+  llamada: { label: 'Llamada',           ico: '📞' },
+  mostrador: { label: 'En mostrador',     ico: '🏪' },
+};
+let prFiltro = 'abiertos';
+let prEditando = null;   // id del presupuesto en edición
+let prFormMoneda = 'ARS';
+let prProxAuto = true;   // el próximo contacto sigue a la fecha de envío mientras no se toque
+
+function getPresupuestos() {
+  try { return JSON.parse(localStorage.getItem(PRESUP_KEY) || '[]'); } catch(e) { return []; }
+}
+function savePresupuestos(arr) {
+  try { localStorage.setItem(PRESUP_KEY, JSON.stringify(arr)); return true; }
+  catch(e) { showToast('⚠️ Sin espacio para guardar el presupuesto.'); return false; }
+}
+function prEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+// La fecha de hoy se calcula cada vez: la app puede quedar abierta de un día para otro
+function prHoy() { return fechaStr(new Date()); }
+function prSumarDias(fecha, n) {
+  const [y, m, d] = fecha.split('-').map(Number);
+  return fechaStr(new Date(y, m - 1, d + n));
+}
+function prDiasEntre(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
+function prCorta(f) { return fmtDate(f).slice(0, 5); }
+function prNuevoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function prAbierto(p) { return p.estado === 'enviado' || p.estado === 'conversacion'; }
+function prParseMonto(raw) {
+  let s = (raw || '').replace(/[^\d.,]/g, '');
+  if (!s) return null;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+}
+function prPlata(n, moneda) {
+  return (moneda === 'USD' ? 'US$ ' : '$ ') + n.toLocaleString('es-AR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+}
+
+// Semáforo: rojo = atrasado o vencido · amarillo = hoy, vence en 3 días o sin fecha · verde = al día
+function prSemaforo(p) {
+  if (p.estado === 'ganado') return { color: 'ganado', orden: 3, texto: '✅ Ganado el ' + fmtDate(p.fechaCierre) };
+  if (p.estado === 'perdido') return { color: 'gris', orden: 3, texto: '✕ Perdido: ' + (p.motivoPerdida || 'sin motivo') };
+  const hoy = prHoy();
+  const dp = p.prox ? prDiasEntre(hoy, p.prox) : null;
+  const dv = p.vence ? prDiasEntre(hoy, p.vence) : null;
+  const rojos = [], amarillos = [];
+  if (dv !== null && dv < 0) rojos.push('Venció el ' + prCorta(p.vence));
+  if (dp !== null && dp < 0) rojos.push(`Contacto atrasado ${-dp} día${dp === -1 ? '' : 's'}`);
+  if (dp === 0) amarillos.push('Contactar hoy');
+  if (dp === null) amarillos.push('Sin próximo contacto');
+  if (dv !== null && dv >= 0 && dv <= 3) amarillos.push(dv === 0 ? 'Vence hoy' : dv === 1 ? 'Vence mañana' : `Vence en ${dv} días`);
+  if (rojos.length) return { color: 'rojo', orden: 0, texto: '🔴 ' + rojos.concat(amarillos).join(' · ') };
+  if (amarillos.length) return { color: 'amarillo', orden: 1, texto: '🟡 ' + amarillos.join(' · ') };
+  return { color: 'verde', orden: 2, texto: '🟢 Próximo contacto: ' + prCorta(p.prox) };
+}
+
+function prUrgentes() {
+  const hoy = prHoy();
+  return getPresupuestos().filter(p => prAbierto(p) && (!p.prox || p.prox <= hoy || (p.vence && p.vence < hoy))).length;
+}
+function prActualizarBadge() {
+  const b = document.getElementById('pr-badge');
+  const n = prUrgentes();
+  b.textContent = n;
+  b.classList.toggle('visible', n > 0);
+}
+
+// ── Formulario ──
+function prMoneda(m) {
+  prFormMoneda = m;
+  ['ARS', 'USD'].forEach(x => document.getElementById('pr-mon-' + x).classList.toggle('on', x === m));
+}
+function prClientes() {
+  const nombres = new Set(ctTodosLosClientes());
+  getPresupuestos().forEach(p => nombres.add(p.cliente));
+  return [...nombres].sort();
+}
+function prAutocompletarCliente(nombre) {
+  document.getElementById('pr-tel').value = telefonoParaMostrar(getTelefonos()[nombre] || '');
+}
+let prClienteElegido = '';
+function prFiltrar(valor) {
+  const cont = document.getElementById('pr-resultados');
+  if (prClienteElegido && valor !== prClienteElegido) {
+    prClienteElegido = ''; document.getElementById('pr-tel').value = '';
+  }
+  if (valor && valor === prClienteElegido) { cont.classList.remove('open'); return; }
+  const q = normalizarBusqueda(valor);
+  const lista = prClientes().filter(n => !q || normalizarBusqueda(n).includes(q) || normalizarBusqueda(getLocalidadCliente(n)).includes(q)).slice(0, 40);
+  cont.innerHTML = lista.map(n => {
+    const loc = getLocalidadCliente(n);
+    return `<div class="ac-search-item" onmousedown="event.preventDefault();prSeleccionar('${escAttr(n)}')">
+      <div class="ac-search-name">${prEsc(n)}</div>${loc ? `<div class="ac-search-loc">📍 ${prEsc(loc)}</div>` : ''}</div>`;
+  }).join('') + itemClienteNuevo(valor, 'pr');
+  cont.classList.toggle('open', cont.innerHTML !== '');
+}
+function prSeleccionar(enc) {
+  prClienteElegido = decodeURIComponent(enc);
+  document.getElementById('pr-cliente').value = prClienteElegido;
+  prAutocompletarCliente(prClienteElegido);
+  pdfClienteElegido();
+  prCerrar();
+}
+function prCerrar() { document.getElementById('pr-resultados').classList.remove('open'); }
+
+function prAbrirForm(p) {
+  pdfLimpiar();
+  prEditando = p ? p.id : null;
+  prClienteElegido = p ? p.cliente : '';
+  prProxAuto = !p;
+  const val = (id, v) => { document.getElementById(id).value = v; };
+  val('pr-cliente', p ? p.cliente : '');
+  val('pr-detalle', p ? p.detalle : '');
+  val('pr-monto', p && p.monto != null ? p.monto.toLocaleString('es-AR', { maximumFractionDigits: 2 }) : '');
+  val('pr-envio', p ? p.fechaEnvio : prHoy());
+  val('pr-vence', p ? p.vence : '');
+  val('pr-prox', p ? p.prox : prSumarDias(prHoy(), 2));
+  val('pr-tel', p ? telefonoParaMostrar(getTelefonos()[p.cliente] || '') : '');
+  prMoneda(p ? p.moneda : 'ARS');
+  document.getElementById('pr-form-titulo').textContent = p ? '✏️ Editar presupuesto' : '➕ Nuevo presupuesto';
+  document.getElementById('pr-guardar').textContent = p ? '💾 Guardar cambios' : '💾 Guardar presupuesto';
+  document.getElementById('pr-form').style.display = '';
+  document.getElementById('pr-nuevo-btn').style.display = 'none';
+  document.getElementById('pr-form').scrollIntoView({ block: 'center' });
+}
+function prNuevo() { prAbrirForm(null); }
+function prCerrarForm() {
+  pdfLimpiar();
+  prEditando = null;
+  document.getElementById('pr-form').style.display = 'none';
+  document.getElementById('pr-nuevo-btn').style.display = '';
+}
+function prCambioEnvio() {
+  const f = document.getElementById('pr-envio').value;
+  if (prProxAuto && f) document.getElementById('pr-prox').value = prSumarDias(f, 2);
+}
+function prGuardar() {
+  const v = id => document.getElementById(id).value.trim();
+  let cliente = v('pr-cliente');
+  if (!cliente) { showToast('Ingresá el cliente'); return; }
+  // Si lo escribieron a mano y ya existe, se usa el nombre de la lista
+  const existente = prClientes().find(n => normalizarBusqueda(n) === normalizarBusqueda(cliente));
+  if (existente) cliente = existente;
+  const detalle = v('pr-detalle');
+  if (!detalle) { showToast('Anotá qué presupuestaste'); return; }
+  const monto = prParseMonto(v('pr-monto'));
+  if (Number.isNaN(monto)) { showToast('Revisá el monto'); return; }
+  const fechaEnvio = v('pr-envio') || prHoy();
+  const vence = v('pr-vence');
+  if (vence && vence < fechaEnvio) { showToast('El vencimiento es anterior al envío'); return; }
+
+  const arr = getPresupuestos();
+  const previo = prEditando ? arr.find(p => p.id === prEditando) : null;
+  const prox = v('pr-prox');
+  if ((!previo || prAbierto(previo)) && !prox) { showToast('Poné la fecha del próximo contacto'); return; }
+
+  const telRaw = v('pr-tel');
+  if (telRaw) {
+    const tel = normalizarTelefono(telRaw);
+    if (!tel) { showToast('⚠️ Revisá el número: código de área + número, 10 dígitos'); return; }
+    const tels = getTelefonos(); tels[cliente] = tel; saveTelefonos(tels);
+  }
+  const datos = { cliente, detalle, moneda: prFormMoneda, monto, fechaEnvio, vence, prox };
+  if (prPdf) {
+    datos.numero = prPdf.numero;
+    datos.codCliente = prPdf.codigo;
+    if (prPdf.codigo) {
+      const codigos = getCodigosCliente();
+      codigos[prPdf.codigo] = { cliente, clave: pdfClave(prPdf.nombre) };
+      localStorage.setItem(PR_CODIGOS_KEY, JSON.stringify(codigos));
+    }
+  }
+  if (previo) Object.assign(previo, datos);
+  else arr.push({ id: prNuevoId(), ...datos, estado: 'enviado', motivoPerdida: '', notaCierre: '', fechaCierre: '', contactos: [], creado: new Date().toISOString() });
+  if (!savePresupuestos(arr)) return;
+  prCerrarForm();
+  if (!previo) prFiltro = 'abiertos';
+  renderPresupuestos();
+  showToast(previo ? '✅ Cambios guardados' : '✅ Presupuesto guardado');
+}
+
+// ── Lista y resumen ──
+function prSetFiltro(f) { prFiltro = f; renderPresupuestos(); }
+function prCalendarUrl(p) {
+  const dia = (p.prox && p.prox >= prHoy()) ? p.prox : prHoy();
+  const d = dia.replace(/-/g, '');
+  const tel = telefonoParaMostrar(getTelefonos()[p.cliente] || '');
+  const detalles = [p.detalle, p.monto != null ? 'Monto: ' + prPlata(p.monto, p.moneda) : '',
+    'Enviado: ' + fmtDate(p.fechaEnvio), p.vence ? 'Vence: ' + fmtDate(p.vence) : '', tel ? 'Tel: ' + tel : ''].filter(Boolean).join('\n');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent('Presupuesto: contactar a ' + p.cliente)
+    + '&dates=' + d + 'T090000/' + d + 'T093000'
+    + '&ctz=America/Argentina/Buenos_Aires'
+    + '&details=' + encodeURIComponent(detalles);
+}
+function prTarjeta(p) {
+  const s = prSemaforo(p);
+  const lugar = getLocalidadCliente(p.cliente);
+  const abierto = prAbierto(p);
+  const hist = (p.contactos || []).slice().reverse().map(c => {
+    const via = PR_VIAS[c.via] || { ico: '•', label: c.via };
+    return `<div class="pr-hist">${via.ico} <b>${via.label}</b> · ${fmtDate(c.fecha)} ${c.hora || ''}${c.nota ? '<br>' + prEsc(c.nota) : ''}</div>`;
+  }).join('');
+  return `<div class="pr-card ${s.color}">
+    <div class="pr-head"><div class="pr-cliente">${prEsc(p.cliente)}</div>${p.monto != null ? `<div class="pr-monto">${prPlata(p.monto, p.moneda)}</div>` : ''}</div>
+    ${lugar ? `<div class="pr-sub">📍 ${prEsc(lugar)}</div>` : ''}
+    <div class="pr-sub">Enviado ${prCorta(p.fechaEnvio)}${p.vence ? ' · Vence ' + prCorta(p.vence) : ''} · <b>${PR_ESTADOS[p.estado]}</b></div>
+    <div class="pr-detalle" onclick="this.classList.toggle('abierto')">${prEsc(p.detalle)}</div>
+    <div class="pr-alerta ${s.color}">${prEsc(s.texto)}</div>
+    ${p.notaCierre ? `<div class="pr-sub">${prEsc(p.notaCierre)}</div>` : ''}
+    ${abierto ? `<div class="pr-btns">
+      <button class="wa" onclick="prWhatsApp('${p.id}')">💬<br>WhatsApp</button>
+      <button class="tel" onclick="prLlamar('${p.id}')">📞<br>Llamar</button>
+      <button onclick="prModalContacto('${p.id}')">📝<br>Anotar</button>
+      <a href="${prCalendarUrl(p)}" target="_blank" rel="noopener">📅<br>Calendario</a>
+      <button class="ok" onclick="prModalCierre('${p.id}','ganado')">✅<br>Ganado</button>
+      <button class="no" onclick="prModalCierre('${p.id}','perdido')">✕<br>Perdido</button>
+      <button onclick="prEditar('${p.id}')">✏️<br>Editar</button>
+      <button onclick="prEliminar('${p.id}')">🗑<br>Borrar</button>
+    </div>` : `<div class="pr-btns">
+      <button onclick="prReabrir('${p.id}')">↩️<br>Reabrir</button>
+      <button onclick="prEditar('${p.id}')">✏️<br>Editar</button>
+      <button onclick="prEliminar('${p.id}')">🗑<br>Borrar</button>
+    </div>`}
+    ${hist ? `<details><summary>Contactos hechos (${p.contactos.length})</summary>${hist}</details>` : ''}
+  </div>`;
+}
+function renderPresupuestos() {
+  const todos = getPresupuestos();
+  const enZona = todos;
+  const abiertos = enZona.filter(prAbierto);
+  const ganados = enZona.filter(p => p.estado === 'ganado');
+  const perdidos = enZona.filter(p => p.estado === 'perdido');
+  const suma = m => abiertos.reduce((s, p) => s + (p.moneda === m && p.monto != null ? p.monto : 0), 0);
+  const cerrados = ganados.length + perdidos.length;
+  const urgentes = abiertos.filter(p => prSemaforo(p).orden < 2).length;
+  document.getElementById('pr-nums').innerHTML = [
+    [urgentes, 'Para atender'],
+    [cerrados ? Math.round(ganados.length / cerrados * 100) + '%' : '–', 'Ganados (de los cerrados)'],
+    [prPlata(suma('ARS'), 'ARS'), 'Abierto en pesos'],
+    [prPlata(suma('USD'), 'USD'), 'Abierto en dólares'],
+  ].map(([v, l]) => `<div class="num-box"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  document.getElementById('pr-filtros').innerHTML = [['abiertos', 'Abiertos', abiertos], ['ganado', 'Ganados', ganados], ['perdido', 'Perdidos', perdidos]]
+    .map(([k, l, a]) => `<button class="${prFiltro === k ? 'on' : ''}" onclick="prSetFiltro('${k}')">${l} (${a.length})</button>`).join('');
+
+  let lista = prFiltro === 'abiertos' ? abiertos : prFiltro === 'ganado' ? ganados : perdidos;
+  lista = lista.slice().sort((a, b) => prFiltro === 'abiertos'
+    ? prSemaforo(a).orden - prSemaforo(b).orden || (a.prox || '').localeCompare(b.prox || '') || (b.monto || 0) - (a.monto || 0)
+    : (b.fechaCierre || '').localeCompare(a.fechaCierre || ''));
+  document.getElementById('pr-lista').innerHTML = lista.length
+    ? lista.map(prTarjeta).join('')
+    : `<div class="empty-state" style="padding:24px;"><div class="ico">📄</div><div>No hay presupuestos ${prFiltro === 'abiertos' ? 'abiertos' : prFiltro + 's'}.</div></div>`;
+  prActualizarBadge();
+}
+
+// ── Acciones ──
+function prBuscar(id) { return getPresupuestos().find(p => p.id === id); }
+function prCambiar(id, fn) {
+  const arr = getPresupuestos();
+  const p = arr.find(x => x.id === id);
+  if (!p) return false;
+  fn(p);
+  const ok = savePresupuestos(arr);
+  renderPresupuestos();
+  return ok;
+}
+function prEditar(id) { const p = prBuscar(id); if (p) prAbrirForm(p); }
+function prEliminar(id) {
+  const p = prBuscar(id);
+  if (!p || !confirm(`¿Borrar el presupuesto de ${p.cliente}?\nSi no se concretó, conviene marcarlo como Perdido.`)) return;
+  savePresupuestos(getPresupuestos().filter(x => x.id !== id));
+  if (prEditando === id) prCerrarForm();
+  renderPresupuestos();
+  showToast('Presupuesto borrado');
+}
+function prMensaje(p) {
+  const hoy = prHoy();
+  let que = p.detalle.split('\n')[0];
+  if (que.length > 60) que = que.slice(0, 57) + '...';
+  const base = p.numero
+    ? `Hola, ¿pudiste ver el presupuesto Nº ${p.numero} del ${prCorta(p.fechaEnvio)}?`
+    : `Hola, ¿pudiste ver el presupuesto del ${prCorta(p.fechaEnvio)} (${que})?`;
+  if (p.vence && p.vence >= hoy && prDiasEntre(hoy, p.vence) <= 3) return `${base} El precio se mantiene hasta el ${prCorta(p.vence)}, ¿te lo reservo?`;
+  return `${base} ¿Te quedó alguna duda?`;
+}
+// WhatsApp y llamada usan las mismas funciones que Contactos, así cuentan en el reporte
+function prWhatsApp(id) {
+  const p = prBuscar(id); if (!p) return;
+  const reg = abrirWhatsApp(p.cliente, 'Presupuesto', prMensaje(p));
+  if (reg) prAnotarAutomatico(id, reg, 'wa_env');
+}
+function prLlamar(id) {
+  const p = prBuscar(id); if (!p) return;
+  const reg = llamarCliente(p.cliente, 'Presupuesto', '');
+  if (reg) prAnotarAutomatico(id, reg, 'llamada');
+}
+function prAnotarAutomatico(id, reg, via) {
+  prCambiar(id, p => p.contactos.push({ id: reg.id, fecha: reg.fecha, hora: reg.hora, via, nota: '' }));
+  prModalContacto(id, reg.id);
+}
+
+function prAbrirModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+let prModalVia = 'llamada';
+let prModalEstado = 'enviado';
+// regId: contacto que ya quedó registrado al tocar WhatsApp o Llamar
+function prModalContacto(id, regId) {
+  const p = prBuscar(id); if (!p) return;
+  prModalVia = 'llamada';
+  prModalEstado = p.estado;
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">${regId ? '¿Cómo quedó?' : '📝 Anotar contacto'} · ${prEsc(p.cliente)}</div>
+    ${regId ? '' : `<label>Tipo</label><div class="ct-chips" id="prm-vias"></div>`}
+    <label for="prm-nota">Qué te dijo (opcional)</label>
+    <textarea class="notes-area" id="prm-nota" placeholder="Ej: lo consulta con el socio"></textarea>
+    <label>Estado</label>
+    <div class="ct-chips" id="prm-estados"></div>
+    <label for="prm-prox">Próximo contacto</label>
+    <div class="ct-chips" style="margin-bottom:8px;">
+      ${[[1, 'Mañana'], [2, 'En 2 días'], [7, 'En 7 días'], [15, 'En 15 días']].map(([n, l]) =>
+        `<button class="ct-chip" onclick="document.getElementById('prm-prox').value='${prSumarDias(prHoy(), n)}'">${l}</button>`).join('')}
+    </div>
+    <input type="date" id="prm-prox" value="${p.prox && p.prox > prHoy() ? p.prox : prSumarDias(prHoy(), 5)}">
+    <button class="save-btn" style="margin-top:14px;" onclick="prGuardarContacto('${id}','${regId || ''}')">💾 Guardar</button>
+    ${regId ? `<button class="link-btn" style="color:var(--red);" onclick="prDescartarContacto('${id}','${regId}')">No lo contacté: borrar este registro</button>` : ''}
+  `);
+  if (!regId) prModalVias();
+  prModalEstados();
+}
+function prModalVias(v) {
+  if (v) prModalVia = v;
+  document.getElementById('prm-vias').innerHTML = Object.entries(PR_VIAS).map(([k, x]) =>
+    `<button class="ct-chip ${k === prModalVia ? 'sel' : ''}" onclick="prModalVias('${k}')">${x.ico} ${x.label}</button>`).join('');
+}
+function prModalEstados(e) {
+  if (e) prModalEstado = e;
+  document.getElementById('prm-estados').innerHTML = ['enviado', 'conversacion'].map(k =>
+    `<button class="ct-chip ${k === prModalEstado ? 'sel' : ''}" onclick="prModalEstados('${k}')">${PR_ESTADOS[k]}</button>`).join('');
+}
+function prGuardarContacto(id, regId) {
+  const nota = document.getElementById('prm-nota').value.trim();
+  const prox = document.getElementById('prm-prox').value;
+  if (!prox) { showToast('Poné la fecha del próximo contacto'); return; }
+  const p = prBuscar(id); if (!p) return;
+  let nuevo = null;
+  if (regId) {
+    if (nota) saveContactos(getContactos().map(c => c.id === regId ? { ...c, nota } : c));
+  } else {
+    const reg = registrarContacto(p.cliente, prModalVia, 'Presupuesto', nota, prHoy());
+    nuevo = { id: reg.id, fecha: reg.fecha, hora: reg.hora, via: prModalVia, nota };
+  }
+  prCambiar(id, x => {
+    if (nuevo) x.contactos.push(nuevo);
+    else if (nota) { const c = x.contactos.find(c => c.id === regId); if (c) c.nota = nota; }
+    x.estado = prModalEstado;
+    x.prox = prox;
+  });
+  refrescarVistasContacto();
+  closeModal();
+  showToast('✅ Seguimiento guardado');
+}
+function prDescartarContacto(id, regId) {
+  borrarContactoPorId(regId);
+  prCambiar(id, p => { p.contactos = p.contactos.filter(c => c.id !== regId); });
+  closeModal();
+  showToast('Registro borrado');
+}
+
+let prModalMotivo = '';
+function prModalCierre(id, estado) {
+  const p = prBuscar(id); if (!p) return;
+  prModalMotivo = '';
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">${estado === 'ganado' ? '✅ Presupuesto ganado' : '✕ Presupuesto perdido'} · ${prEsc(p.cliente)}</div>
+    ${estado === 'perdido' ? `<label>Motivo</label><div class="ct-chips" id="prm-motivos"></div>` : ''}
+    <label for="prm-cierre-nota">Nota (opcional)</label>
+    <input type="text" id="prm-cierre-nota" placeholder="${estado === 'ganado' ? 'Ej: entrega la semana que viene' : 'Ej: le ofrecieron más plazo'}">
+    <button class="save-btn" style="margin-top:14px;" onclick="prCerrarPresupuesto('${id}','${estado}')">Confirmar</button>
+  `);
+  if (estado === 'perdido') prModalMotivos();
+}
+function prModalMotivos(m) {
+  if (m) prModalMotivo = m;
+  document.getElementById('prm-motivos').innerHTML = PR_MOTIVOS.map(x =>
+    `<button class="ct-chip ${x === prModalMotivo ? 'sel' : ''}" onclick="prModalMotivos('${x}')">${x}</button>`).join('');
+}
+function prCerrarPresupuesto(id, estado) {
+  if (estado === 'perdido' && !prModalMotivo) { showToast('Elegí el motivo'); return; }
+  const nota = document.getElementById('prm-cierre-nota').value.trim();
+  prCambiar(id, p => {
+    p.estado = estado; p.fechaCierre = prHoy(); p.notaCierre = nota;
+    p.motivoPerdida = estado === 'perdido' ? prModalMotivo : ''; p.prox = '';
+  });
+  closeModal();
+  showToast(estado === 'ganado' ? '🎉 Marcado como ganado' : 'Marcado como perdido');
+}
+function prReabrir(id) {
+  prFiltro = 'abiertos';
+  prCambiar(id, p => { p.estado = 'conversacion'; p.fechaCierre = ''; p.motivoPerdida = ''; p.notaCierre = ''; p.prox = prHoy(); });
+  showToast('Presupuesto reabierto: contactar hoy');
+}
+
+function exportPresupuestosCSV() {
+  const arr = getPresupuestos().slice().sort((a, b) => a.fechaEnvio.localeCompare(b.fechaEnvio));
+  if (!arr.length) { showToast('Todavía no cargaste presupuestos'); return; }
+  const rows = [['Enviado', 'Cliente', 'Localidad', 'Detalle', 'Moneda', 'Monto', 'Vence', 'Estado', 'Motivo pérdida', 'Nota de cierre', 'Fecha de cierre', 'Próximo contacto', 'Cant. contactos', 'Último contacto', 'Nº presupuesto']];
+  arr.forEach(p => {
+    const ult = (p.contactos || []).map(c => c.fecha).sort().pop() || '';
+    rows.push([fmtDate(p.fechaEnvio), p.cliente, getLocalidadCliente(p.cliente), p.detalle,
+      p.moneda, p.monto == null ? '' : p.monto.toFixed(2), fmtDate(p.vence), PR_ESTADOS[p.estado], p.motivoPerdida, p.notaCierre,
+      fmtDate(p.fechaCierre), fmtDate(p.prox), (p.contactos || []).length, fmtDate(ult), p.numero || ''].map(csvField));
+  });
+  downloadCSV(rows, 'presupuestos_' + prHoy() + '.csv');
+}
+
+prActualizarBadge();
+document.getElementById('pr-prox').addEventListener('input', () => { prProxAuto = false; });
+// ===== PRESUPUESTO DESDE PDF (formato del sistema de AGDP) =====
+// El PDF se lee en el teléfono; solo se descarga el lector (pdf.js)
+const PDFJS_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+const PR_CODIGOS_KEY = 'mostrador_codigos_cliente';
+let pdfLib = null;
+let pdfFallos = 0;
+let prPdf = null;          // datos del PDF que está en el formulario
+let pdfLeyendo = false;
+
+async function pdfCargarLector() {
+  if (pdfLib) return pdfLib;
+  try {
+    // Si falló antes, se pide con otra dirección para que el navegador lo reintente
+    const lib = await import(PDFJS_BASE + 'pdf.min.mjs' + (pdfFallos ? '?r=' + pdfFallos : ''));
+    lib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.mjs';
+    pdfLib = lib;
+    return lib;
+  } catch (e) {
+    pdfFallos++;
+    throw e;
+  }
+}
+
+// Junta los textos que están a la misma altura, de izquierda a derecha
+function pdfLineas(items) {
+  const textos = items.filter(i => i.str && i.str.trim())
+    .map(i => ({ s: i.str.trim(), x: i.transform[4], y: i.transform[5], fin: i.transform[4] + i.width }))
+    .sort((a, b) => b.y - a.y || a.x - b.x);
+  const lineas = [];
+  textos.forEach(t => {
+    const l = lineas[lineas.length - 1];
+    if (l && l.y - t.y <= 4.5) l.items.push(t);
+    else lineas.push({ y: t.y, items: [t] });
+  });
+  lineas.forEach(l => {
+    l.items.sort((a, b) => a.x - b.x);
+    l.texto = l.items.reduce((txt, t, i) => txt + (i && t.x - l.items[i - 1].fin > 0.8 ? ' ' : '') + t.s, '').replace(/\s+/g, ' ').trim();
+  });
+  return lineas;
+}
+
+function pdfNumero(s) { return Number(String(s).replace(/\./g, '').replace(',', '.')); }
+
+function pdfInterpretar(lineas) {
+  const SIM = '(U\\$S|U\\$D|US\\$|USD|u\\$s|\\$)';
+  const NUM = '(-?[\\d.]+,\\d{2})';
+  const buscar = re => { for (const l of lineas) { const m = l.texto.match(re); if (m) return m; } return null; };
+  const campo = re => { const m = buscar(re); return m ? m[1].trim() : ''; };
+
+  const nombre = campo(/Nombre del cliente\s*:\s*(.*?)\s*(?:V[áa]lido hasta.*)?$/i);
+  const total = buscar(new RegExp('\\bTOTAL\\s*' + SIM + '\\s*' + NUM));
+  if (!nombre || !total) return null;
+
+  const num = buscar(/N\s*[º°o]\.?\s*de\D{0,20}?(\d+)\s*-\s*(\d+)/);
+  const fecha = buscar(/Fecha\s*:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  const sub = buscar(new RegExp('Subtotal\\s*' + SIM + '\\s*' + NUM));
+
+  // Renglones de productos: entre el encabezado de la tabla y el pie
+  const reItem = new RegExp('^(-?[\\d.]+(?:,\\d+)?) (.+?) ?' + SIM + ' ?' + NUM + ' ?' + SIM + ' ?' + NUM + '$');
+  const items = [];
+  let enTabla = false, xUnidad = null;
+  lineas.forEach(l => {
+    if (/Cantidad/.test(l.texto) && /Descripci[óo]n/.test(l.texto)) {
+      enTabla = true;
+      const u = l.items.find(t => t.s === 'Unidad');
+      xUnidad = u ? u.x : null;
+      return;
+    }
+    if (!enTabla) return;
+    if (/Subtotal|vigencia|Plan Elegido|Gracias por/.test(l.texto)) { enTabla = false; return; }
+    const m = l.texto.match(reItem);
+    if (m) {
+      let desc = m[2].trim(), unidad = '';
+      const signo = l.items.find(t => t.s.startsWith('$') || /^U(\$S|\$D|S\$|SD)/i.test(t.s));
+      if (xUnidad !== null && signo) {
+        unidad = l.items.filter(t => t.x >= xUnidad - 12 && t.x < signo.x).map(t => t.s).join(' ');
+      }
+      if (!unidad) { const f = desc.match(/ (Unidad(?:es)?)$/i); if (f) unidad = f[1]; }
+      if (unidad && desc.endsWith(unidad)) desc = desc.slice(0, -unidad.length).trim();
+      items.push({ cantidad: pdfNumero(m[1]), desc, unidad, precio: pdfNumero(m[4]), importe: pdfNumero(m[6]) });
+    } else if (items.length && !l.texto.includes('$') && l.items[0].x > 60 && (xUnidad === null || l.items[0].x < xUnidad)) {
+      items[items.length - 1].desc += ' ' + l.texto;   // descripción en dos renglones
+    }
+  });
+
+  const avisos = [];
+  if (!items.length) avisos.push('No pude leer los productos: completalos a mano.');
+  else if (sub && Math.abs(items.reduce((s, i) => s + i.importe, 0) - pdfNumero(sub[2])) > 1) {
+    avisos.push('La suma de los productos no coincide con el subtotal: revisá que no falte ninguno.');
+  }
+
+  let fechaIso = '';
+  if (fecha) fechaIso = fecha[3] + '-' + fecha[2].padStart(2, '0') + '-' + fecha[1].padStart(2, '0');
+  else avisos.push('No pude leer la fecha.');
+
+  return {
+    nombre,
+    numero: num ? num[1] + '-' + num[2] : '',
+    fecha: fechaIso,
+    codigo: campo(/de Cliente\s*:\s*(\d+)/),
+    dias: Number(campo(/V[áa]lido hasta\s*:\s*(\d+)\s*d[íi]as/i)) || 0,
+    telefono: normalizarTelefono(campo(/tel[ée]fono\s*:\s*([+(]?\d[\d\s\-().]*)/i)),
+    localidad: campo(/Localidad\s*:\s*(.*?)\s*(?:Vendedor.*)?$/i).replace(/^\d+\s*-\s*/, ''),
+    plan: campo(/Plan Elegido\s+(.*?)\s*(?:TOTAL.*)?$/),
+    moneda: total[1] === '$' ? 'ARS' : 'USD',
+    total: pdfNumero(total[2]),
+    items,
+    avisos
+  };
+}
+
+function pdfDetalle(d) {
+  const signo = d.moneda === 'USD' ? 'US$ ' : '$ ';
+  const n = v => v.toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  const renglones = d.items.map(i => {
+    const unidad = i.unidad && !/^unidad/i.test(i.unidad) ? ' ' + i.unidad : '';
+    return `${n(i.cantidad)}${unidad} × ${i.desc} · ${signo}${i.importe.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  });
+  const pie = [d.numero ? 'Nº ' + d.numero : '', d.plan, d.items.length ? 'importes sin IVA' : ''].filter(Boolean).join(' · ');
+  return renglones.concat(pie).join('\n');
+}
+
+function getCodigosCliente() {
+  try { return JSON.parse(localStorage.getItem(PR_CODIGOS_KEY) || '{}'); }
+  catch (e) { return {}; }
+}
+// Palabras del nombre sin puntos, tipo de sociedad ni orden
+function pdfClave(nombre) {
+  return normalizarBusqueda(nombre).replace(/\./g, '').split(/[^a-z0-9]+/)
+    .filter(p => p && !['sa', 'srl', 'sas', 'ltda', 'sh'].includes(p)).sort().join(' ');
+}
+function pdfBuscarCliente(d) {
+  const lista = prClientes();
+  // Cliente que ya elegiste antes para este mismo código del sistema
+  const guardado = d.codigo && getCodigosCliente()[d.codigo];
+  if (guardado && guardado.clave === pdfClave(d.nombre) && lista.includes(guardado.cliente)) return guardado.cliente;
+  const exacto = lista.find(n => normalizarBusqueda(n) === normalizarBusqueda(d.nombre));
+  if (exacto) return exacto;
+  const parecidos = lista.filter(n => pdfClave(n) === pdfClave(d.nombre));
+  return parecidos.length === 1 ? parecidos[0] : '';
+}
+
+function pdfLimpiar() {
+  prPdf = null;
+  document.getElementById('pr-detalle').style.height = '';
+  const a = document.getElementById('pr-pdf-aviso');
+  a.innerHTML = '';
+  a.style.display = 'none';
+}
+// Se llama cada vez que queda elegido un cliente en el formulario
+function pdfClienteElegido() {
+  if (!prPdf) return;
+  const tel = document.getElementById('pr-tel');
+  if (!tel.value && prPdf.telefono) tel.value = telefonoParaMostrar(prPdf.telefono);
+  const n = document.getElementById('pr-pdf-nuevo');
+  if (n) n.remove();
+}
+
+function pdfAplicar(d) {
+  const previo = d.numero ? getPresupuestos().find(p => p.numero === d.numero) : null;
+  if (previo && !confirm(`Ya cargaste el presupuesto Nº ${d.numero} (${previo.cliente}).\n¿Actualizarlo con este PDF?`)) return;
+  prAbrirForm(previo || null);
+  prPdf = d;
+  const val = (id, v) => { document.getElementById(id).value = v; };
+  const cliente = previo ? previo.cliente : pdfBuscarCliente(d);
+  if (cliente) {
+    prSeleccionar(escAttr(cliente));
+  } else {
+    val('pr-cliente', d.nombre);
+    val('pr-tel', d.telefono ? telefonoParaMostrar(d.telefono) : '');
+  }
+  val('pr-detalle', pdfDetalle(d));
+  document.getElementById('pr-detalle').style.height = '190px';
+  val('pr-monto', d.total.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  prMoneda(d.moneda);
+  const envio = d.fecha || prHoy();
+  val('pr-envio', envio);
+  val('pr-vence', d.dias ? prSumarDias(envio, d.dias) : '');
+  if (!previo) {
+    const prox = prSumarDias(envio, 2);
+    val('pr-prox', prox < prHoy() ? prHoy() : prox);
+  }
+  const aviso = document.getElementById('pr-pdf-aviso');
+  aviso.innerHTML = `<b>📄 Leído del PDF${d.numero ? ' · Nº ' + prEsc(d.numero) : ''}</b>
+    <div>Revisá los datos y tocá Guardar.</div>
+    ${cliente ? '' : `<div id="pr-pdf-nuevo"><div>⚠️ <b>${prEsc(d.nombre)}</b> no está en tu lista. Si figura con otro nombre, elegilo en el campo Cliente.</div>
+      <button type="button" class="export-btn" onclick="abrirNuevoCliente('pr','${escAttr(d.nombre)}')">➕ Cargarlo como cliente nuevo</button></div>`}
+    ${d.avisos.map(a => `<div>⚠️ ${prEsc(a)}</div>`).join('')}`;
+  aviso.style.display = '';
+  document.getElementById('pr-form').scrollIntoView({ block: 'start' });
+}
+
+async function prLeerPdf(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file || pdfLeyendo) return;
+  pdfLeyendo = true;
+  showToast('📄 Leyendo el PDF…');
+  try {
+    let lib;
+    try { lib = await pdfCargarLector(); }
+    catch (e) { console.error(e); alert('No se pudo cargar el lector de PDF. Revisá la conexión a internet y probá de nuevo.'); return; }
+    const tarea = lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false });
+    const lineas = [];
+    try {
+      const doc = await tarea.promise;
+      for (let n = 1; n <= Math.min(doc.numPages, 10); n++) {
+        const pagina = await doc.getPage(n);
+        lineas.push(...pdfLineas((await pagina.getTextContent()).items));
+      }
+    } finally { tarea.destroy(); }
+    if (!lineas.length) { alert('Este PDF no tiene texto para leer (parece una foto o un escaneo).'); return; }
+    const d = pdfInterpretar(lineas);
+    if (!d) { alert('No reconozco este PDF como un presupuesto del sistema. Cargalo a mano.'); return; }
+    pdfAplicar(d);
+  } catch (e) {
+    console.error(e);
+    alert('No se pudo leer el PDF. Probá de nuevo o cargá el presupuesto a mano.');
+  } finally {
+    pdfLeyendo = false;
+  }
+}
+
+// ===== VENTAS DIRECTAS (sin presupuesto) =====
+const VENTAS_KEY = 'mostrador_ventas';
+const NOMBRES_MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+let vtMes = '';
+let vtMoneda = 'ARS';
+let vtClienteSel = '';
+
+function getVentas() {
+  try { return JSON.parse(localStorage.getItem(VENTAS_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveVentas(arr) {
+  try { localStorage.setItem(VENTAS_KEY, JSON.stringify(arr)); return true; }
+  catch(e) { showToast('⚠️ Sin espacio para guardar la venta.'); return false; }
+}
+function mesLabel(mes) { const [y, m] = mes.split('-'); return NOMBRES_MES[Number(m) - 1] + ' ' + y; }
+function mesMover(mes, n) {
+  const [y, m] = mes.split('-').map(Number);
+  return fechaStr(new Date(y, m - 1 + n, 1)).slice(0, 7);
+}
+
+function initVentas() {
+  if (!vtMes) vtMes = prHoy().slice(0, 7);
+  const f = document.getElementById('vt-fecha');
+  f.max = prHoy();
+  if (!f.value) f.value = prHoy();
+  vtSetMoneda(vtMoneda);
+  renderVentas();
+}
+function vtSetMoneda(m) {
+  vtMoneda = m;
+  ['ARS', 'USD'].forEach(x => document.getElementById('vt-mon-' + x).classList.toggle('on', x === m));
+}
+function vtFiltrar(valor) {
+  const cont = document.getElementById('vt-resultados');
+  document.getElementById('vt-clear').classList.toggle('visible', !!valor);
+  if (valor && valor === vtClienteSel) { cont.classList.remove('open'); return; }
+  vtClienteSel = '';
+  const q = normalizarBusqueda(valor);
+  const lista = todosLosClientes().filter(n => !q || normalizarBusqueda(n).includes(q) || normalizarBusqueda(getLocalidadCliente(n)).includes(q)).slice(0, 40);
+  cont.innerHTML = (lista.length
+    ? lista.map(n => { const loc = getLocalidadCliente(n); return `<div class="ac-search-item" onmousedown="event.preventDefault();vtSeleccionar('${escAttr(n)}')">
+        <div class="ac-search-name">${resaltar(n, valor)}</div>${loc ? `<div class="ac-search-loc">📍 ${prEsc(loc)}</div>` : ''}</div>`; }).join('')
+    : '<div class="ac-search-empty">Sin resultados</div>') + itemClienteNuevo(valor, 'vt');
+  cont.classList.add('open');
+}
+function vtSeleccionar(enc) {
+  vtClienteSel = decodeURIComponent(enc);
+  document.getElementById('vt-cliente').value = vtClienteSel;
+  document.getElementById('vt-clear').classList.add('visible');
+  vtCerrar();
+}
+function vtCerrar() { document.getElementById('vt-resultados').classList.remove('open'); }
+function vtLimpiar() {
+  vtClienteSel = '';
+  document.getElementById('vt-cliente').value = '';
+  document.getElementById('vt-clear').classList.remove('visible');
+  vtCerrar();
+}
+function vtGuardar() {
+  const escrito = document.getElementById('vt-cliente').value.trim();
+  const cliente = vtClienteSel || todosLosClientes().find(n => normalizarBusqueda(n) === normalizarBusqueda(escrito));
+  if (!cliente) { showToast(escrito ? 'Elegí un cliente de la lista' : 'Elegí un cliente'); return; }
+  const hoy = prHoy();
+  const fecha = document.getElementById('vt-fecha').value || hoy;
+  if (fecha > hoy) { showToast('La venta no puede ser futura'); return; }
+  const monto = prParseMonto(document.getElementById('vt-monto').value);
+  if (Number.isNaN(monto)) { showToast('Revisá el monto'); return; }
+  const detalle = document.getElementById('vt-detalle').value.trim();
+  const arr = getVentas();
+  arr.push({ id: prNuevoId(), cliente, fecha, moneda: vtMoneda, monto, detalle, creado: new Date().toISOString() });
+  if (!saveVentas(arr)) return;
+  vtLimpiar();
+  document.getElementById('vt-detalle').value = '';
+  document.getElementById('vt-monto').value = '';
+  document.getElementById('vt-fecha').value = hoy;
+  vtSetMoneda('ARS');
+  vtMes = fecha.slice(0, 7);
+  renderVentas();
+  showToast('✅ Venta registrada');
+}
+function vtEliminar(id) {
+  const v = getVentas().find(x => x.id === id);
+  if (!v || !confirm(`¿Borrar la venta a ${v.cliente} del ${fmtDate(v.fecha)}?`)) return;
+  saveVentas(getVentas().filter(x => x.id !== id));
+  renderVentas();
+  showToast('Venta borrada');
+}
+function vtMover(n) { vtMes = mesMover(vtMes, n); renderVentas(); }
+
+// Operaciones cerradas en un rango: presupuestos ganados (por fecha de cierre) + ventas directas
+function operacionesCerradas(desde, hasta) {
+  const ops = [];
+  getPresupuestos().forEach(p => {
+    const f = p.fechaCierre || '';
+    if (p.estado === 'ganado' && f >= desde && f <= hasta) {
+      ops.push({ origen: 'presupuesto', id: p.id, cliente: p.cliente, fecha: f, moneda: p.moneda, monto: p.monto, detalle: p.detalle || '', numero: p.numero || '' });
+    }
+  });
+  getVentas().forEach(v => {
+    if (v.fecha >= desde && v.fecha <= hasta) {
+      ops.push({ origen: 'directa', id: v.id, cliente: v.cliente, fecha: v.fecha, moneda: v.moneda, monto: v.monto, detalle: v.detalle || '', numero: '' });
+    }
+  });
+  return ops.sort((a, b) => b.fecha.localeCompare(a.fecha) || a.cliente.localeCompare(b.cliente));
+}
+function sumaMontos(ops, moneda) {
+  return ops.reduce((s, o) => s + (o.moneda === moneda && o.monto != null ? o.monto : 0), 0);
+}
+function renderVentas() {
+  if (!vtMes) vtMes = prHoy().slice(0, 7);
+  const { desde, hasta } = rangoDeMes(vtMes);
+  const ops = operacionesCerradas(desde, hasta);
+  document.getElementById('vt-mes-lbl').textContent = mesLabel(vtMes);
+  document.getElementById('vt-nums').innerHTML = [
+    [ops.length, 'Operaciones cerradas'],
+    [ops.filter(o => o.origen === 'directa').length, 'Ventas directas'],
+    [prPlata(sumaMontos(ops, 'ARS'), 'ARS'), 'Cerrado en pesos'],
+    [prPlata(sumaMontos(ops, 'USD'), 'USD'), 'Cerrado en dólares'],
+  ].map(([v, l]) => `<div class="num-box"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  document.getElementById('vt-lista').innerHTML = ops.length
+    ? ops.map(o => `<div class="ct-log-item"><div class="ico">${o.origen === 'presupuesto' ? '📄' : '🏪'}</div>
+        <div class="txt"><b>${prEsc(o.cliente)}</b><span class="meta">${o.origen === 'presupuesto' ? 'Presupuesto' + (o.numero ? ' Nº ' + prEsc(o.numero) : '') + ' ganado' : 'Venta directa'}${o.detalle && o.origen === 'directa' ? ' · ' + prEsc(o.detalle.split('\n')[0].slice(0, 50)) : ''}</span></div>
+        <div class="meta" style="text-align:right;">${fmtDate(o.fecha).slice(0, 5)}${o.monto != null ? '<br>' + prPlata(o.monto, o.moneda) : ''}</div>
+        ${o.origen === 'directa' ? `<button class="ac-del" onclick="vtEliminar('${o.id}')" aria-label="Borrar venta">×</button>` : ''}</div>`).join('')
+    : '<div class="tabla-vacia">Todavía no hay operaciones cerradas en este mes.</div>';
+}
+function exportVentasCSV() {
+  const ops = operacionesCerradas('0000-00-00', '9999-99-99').reverse();
+  if (!ops.length) { showToast('Todavía no hay operaciones cerradas'); return; }
+  const rows = [['Fecha', 'Cliente', 'Origen', 'Nº presupuesto', 'Moneda', 'Monto', 'Detalle']];
+  ops.forEach(o => rows.push([fmtDate(o.fecha), o.cliente, o.origen === 'presupuesto' ? 'Presupuesto ganado' : 'Venta directa', o.numero, o.moneda, o.monto == null ? '' : o.monto.toFixed(2), o.detalle].map(csvField)));
+  downloadCSV(rows, 'operaciones_cerradas_' + todayStr + '.csv');
+}
+
+// ===== REPORTE MENSUAL POR CLIENTE =====
+let rpMes = '';
+function rpMover(n) { if (!rpMes) rpMes = prHoy().slice(0, 7); rpMes = mesMover(rpMes, n); renderReporte(); }
+
+function rpDatos() {
+  if (!rpMes) rpMes = prHoy().slice(0, 7);
+  const { desde, hasta } = rangoDeMes(rpMes);
+  const incluirTodos = document.getElementById('rp-incl').checked;
+  const porCliente = {};
+  const fila = n => porCliente[n] || (porCliente[n] = { cliente: n, wa_env: 0, wa_rec: 0, llamada: 0, mostrador: 0, presup: 0, ganados: 0, directas: 0, ars: 0, usd: 0 });
+  MAPA_CLIENTES.forEach(c => fila(c.cliente));
+  const detalle = [];
+  getContactos().forEach(c => {
+    if (c.fecha < desde || c.fecha > hasta) return;
+    const f = fila(c.cliente);
+    if (f[c.tipo] !== undefined) f[c.tipo]++;
+    detalle.push({ fecha: c.fecha, hora: c.hora || '', cliente: c.cliente, tipo: TIPOS_CONTACTO[c.tipo] ? TIPOS_CONTACTO[c.tipo].label : c.tipo, motivo: c.motivo || '', nota: c.nota || '' });
+  });
+  getPresupuestos().forEach(p => { if (p.fechaEnvio >= desde && p.fechaEnvio <= hasta) fila(p.cliente).presup++; });
+  const ops = operacionesCerradas(desde, hasta);
+  ops.forEach(o => {
+    const f = fila(o.cliente);
+    if (o.origen === 'presupuesto') f.ganados++; else f.directas++;
+    if (o.monto != null) { if (o.moneda === 'USD') f.usd += o.monto; else f.ars += o.monto; }
+  });
+  let filas = Object.values(porCliente).map(f => ({ ...f, wa: f.wa_env + f.wa_rec, contactos: f.wa_env + f.wa_rec + f.llamada + f.mostrador, cerradas: f.ganados + f.directas }));
+  const actividad = f => f.contactos + f.presup + f.cerradas;
+  if (!incluirTodos) filas = filas.filter(f => actividad(f) > 0);
+  filas.sort((a, b) => (actividad(b) > 0) - (actividad(a) > 0) || b.cerradas - a.cerradas || b.contactos - a.contactos || a.cliente.localeCompare(b.cliente, 'es'));
+  detalle.sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  return { desde, hasta, filas, detalle, ops };
+}
+function rpSub(f) {
+  return [f.wa ? '💬 ' + f.wa : '', f.llamada ? '📞 ' + f.llamada : '', f.mostrador ? '🏪 ' + f.mostrador : ''].filter(Boolean).join(' · ');
+}
+function renderReporte() {
+  const { filas, ops } = rpDatos();
+  document.getElementById('rp-mes-lbl').textContent = mesLabel(rpMes);
+  const sum = k => filas.reduce((s, f) => s + f[k], 0);
+  document.getElementById('rp-nums').innerHTML = [
+    [sum('contactos'), 'Contactos'], [filas.filter(f => f.contactos > 0).length, 'Clientes contactados'], [sum('presup'), 'Presup. enviados'], [sum('cerradas'), 'Operaciones cerradas'],
+  ].map(([v, l]) => `<div class="num-box"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  document.getElementById('rp-montos').textContent = 'Cerrado en el mes: ' + prPlata(sumaMontos(ops, 'ARS'), 'ARS') + ' · ' + prPlata(sumaMontos(ops, 'USD'), 'USD');
+  const tabla = document.getElementById('rp-tabla');
+  if (!filas.length) {
+    tabla.innerHTML = '<tbody><tr><td class="tabla-vacia">Sin movimientos en este mes. Cargá tus clientes con ➕ Cliente y registrá los contactos.</td></tr></tbody>';
+    return;
+  }
+  const celda = v => `<td class="${v ? '' : 'cero'}">${v}</td>`;
+  tabla.innerHTML = `<thead><tr><th>Cliente</th><th>Contactos</th><th>Presup.</th><th>Cerradas</th></tr></thead>
+    <tbody>${filas.map(f => `<tr data-cliente="${escAttr(f.cliente)}"><td>${prEsc(f.cliente)}${rpSub(f) ? `<span class="sub">${rpSub(f)}</span>` : ''}</td>
+      ${celda(f.contactos)}${celda(f.presup)}<td class="${f.cerradas ? 'tot' : 'cero'}">${f.cerradas}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total</td><td>${sum('contactos')}</td><td>${sum('presup')}</td><td>${sum('cerradas')}</td></tr></tfoot>`;
+  tabla.querySelectorAll('tbody tr[data-cliente]').forEach(tr => tr.onclick = () => rpDetalle(decodeURIComponent(tr.dataset.cliente)));
+}
+function rpDetalle(cliente) {
+  const { desde, hasta, filas, detalle, ops } = rpDatos();
+  const f = filas.find(x => x.cliente === cliente);
+  if (!f) return;
+  const tel = telefonoParaMostrar(getTelefonos()[cliente] || '');
+  const ico = t => /recibido/i.test(t) ? '📥' : /WhatsApp/i.test(t) ? '💬' : /Llamada/i.test(t) ? '📞' : '🏪';
+  const contactos = detalle.filter(d => d.cliente === cliente).reverse();
+  const presups = getPresupuestos().filter(p => p.cliente === cliente && p.fechaEnvio >= desde && p.fechaEnvio <= hasta);
+  const cerradas = ops.filter(o => o.cliente === cliente);
+  const fila = (l, v) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${l}</span><b>${v}</b></div>`;
+  prAbrirModal(`
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title">${prEsc(cliente)}</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">${mesLabel(rpMes)}${tel ? ' · 📱 ' + prEsc(tel) : ''}</div>
+    ${fila('💬 WhatsApp enviados', f.wa_env)}${fila('📥 WhatsApp recibidos', f.wa_rec)}${fila('📞 Llamadas', f.llamada)}${fila('🏪 Atención en mostrador', f.mostrador)}
+    ${fila('Total de contactos', f.contactos)}${fila('📄 Presupuestos enviados', f.presup)}
+    ${fila('✅ Operaciones cerradas', f.cerradas + (f.cerradas ? ` (${f.ganados} de presupuesto · ${f.directas} directa${f.directas === 1 ? '' : 's'})` : ''))}
+    ${f.ars || f.usd ? fila('Monto cerrado', [f.ars ? prPlata(f.ars, 'ARS') : '', f.usd ? prPlata(f.usd, 'USD') : ''].filter(Boolean).join(' · ')) : ''}
+    ${contactos.length ? `<label style="margin-top:14px;">Contactos del mes</label>${contactos.map(d => `<div class="ct-log-item"><div class="ico">${ico(d.tipo)}</div>
+      <div class="txt"><b>${prEsc(d.tipo)}${d.motivo ? ' · ' + prEsc(d.motivo) : ''}</b>${d.nota ? `<div class="meta">${prEsc(d.nota)}</div>` : ''}</div>
+      <div class="meta">${fmtDate(d.fecha).slice(0, 5)} ${d.hora}</div></div>`).join('')}` : ''}
+    ${presups.length ? `<label style="margin-top:14px;">Presupuestos enviados</label>${presups.map(p => `<div class="ct-log-item"><div class="ico">📄</div>
+      <div class="txt"><b>${p.numero ? 'Nº ' + prEsc(p.numero) : 'Presupuesto'}${p.monto != null ? ' · ' + prPlata(p.monto, p.moneda) : ''}</b><span class="meta">${PR_ESTADOS[p.estado]}</span></div>
+      <div class="meta">${fmtDate(p.fechaEnvio).slice(0, 5)}</div></div>`).join('')}` : ''}
+    ${cerradas.length ? `<label style="margin-top:14px;">Operaciones cerradas</label>${cerradas.map(o => `<div class="ct-log-item"><div class="ico">${o.origen === 'presupuesto' ? '📄' : '🏪'}</div>
+      <div class="txt"><b>${o.origen === 'presupuesto' ? 'Presupuesto ganado' : 'Venta directa'}${o.monto != null ? ' · ' + prPlata(o.monto, o.moneda) : ''}</b></div>
+      <div class="meta">${fmtDate(o.fecha).slice(0, 5)}</div></div>`).join('')}` : ''}
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="accion-btn wa" style="margin:0;" onclick="closeModal();abrirWhatsAppEnc('${escAttr(cliente)}')">💬 WhatsApp</button>
+      <button class="accion-btn tel" style="margin:0;" onclick="closeModal();llamarClienteEnc('${escAttr(cliente)}')">📞 Llamar</button>
+    </div>`);
+}
+function exportReporteCSV() {
+  const { filas, detalle, ops } = rpDatos();
+  if (!filas.length) { showToast('No hay datos en este mes'); return; }
+  const sum = k => filas.reduce((s, f) => s + f[k], 0);
+  const m2 = n => n ? n.toFixed(2) : '0';
+  const rows = [
+    ['Reporte mensual de contactos y operaciones'], ['Período', csvField(mesLabel(rpMes))], [],
+    ['Cliente', 'WhatsApp enviados', 'WhatsApp recibidos', 'Llamadas', 'Atención en mostrador', 'Total contactos', 'Presupuestos enviados', 'Presupuestos ganados', 'Ventas directas', 'Operaciones cerradas', 'Monto cerrado $', 'Monto cerrado US$'],
+  ];
+  filas.forEach(f => rows.push([csvField(f.cliente), f.wa_env, f.wa_rec, f.llamada, f.mostrador, f.contactos, f.presup, f.ganados, f.directas, f.cerradas, m2(f.ars), m2(f.usd)]));
+  rows.push(['TOTAL', sum('wa_env'), sum('wa_rec'), sum('llamada'), sum('mostrador'), sum('contactos'), sum('presup'), sum('ganados'), sum('directas'), sum('cerradas'), m2(sum('ars')), m2(sum('usd'))]);
+  rows.push([], ['Detalle de contactos'], ['Fecha', 'Hora', 'Cliente', 'Tipo', 'Motivo', 'Nota']);
+  detalle.forEach(d => rows.push([fmtDate(d.fecha), d.hora, csvField(d.cliente), csvField(d.tipo), csvField(d.motivo), csvField(d.nota)]));
+  rows.push([], ['Operaciones cerradas'], ['Fecha', 'Cliente', 'Origen', 'Nº presupuesto', 'Moneda', 'Monto', 'Detalle']);
+  ops.slice().reverse().forEach(o => rows.push([fmtDate(o.fecha), csvField(o.cliente), o.origen === 'presupuesto' ? 'Presupuesto ganado' : 'Venta directa', o.numero, o.moneda, o.monto == null ? '' : o.monto.toFixed(2), csvField(o.detalle)]));
+  downloadCSV(rows, 'reporte_' + rpMes + '.csv');
+}
+
+// ===== INICIO =====
+renderPresupuestos();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  actualizarHoy();
+  const activa = document.querySelector('.page.active').id.replace('page-', '');
+  // Contactos no se redibuja entero para no borrar lo que se está escribiendo
+  if (activa !== 'contactos') refrescarPagina(activa);
+  prActualizarBadge();
+});
+
+
+// ===== APPLE TOUCH ICON (generado dinámicamente) =====
+(function() {
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 180; canvas.height = 180;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#2e7d32';
+    const r = 36;
+    ctx.beginPath();
+    ctx.moveTo(r, 0); ctx.lineTo(180-r, 0); ctx.quadraticCurveTo(180, 0, 180, r);
+    ctx.lineTo(180, 180-r); ctx.quadraticCurveTo(180, 180, 180-r, 180);
+    ctx.lineTo(r, 180); ctx.quadraticCurveTo(0, 180, 0, 180-r);
+    ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.font = '110px serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('📒', 90, 95);
+    const link = document.createElement('link');
+    link.rel = 'apple-touch-icon';
+    link.href = canvas.toDataURL('image/png');
+    document.head.appendChild(link);
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
